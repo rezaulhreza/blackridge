@@ -13,7 +13,7 @@ void vertex(){
 	vec3 d = o - player_pos; float pd = length(d.xz); off += normalize(d.xz + .001) * smoothstep(.95,.1,pd) * step(abs(d.y),1.6) * .38 * h;
 	float fd = smoothstep(fade_dist, fade_dist * .62, distance(o, CAMERA_POSITION_WORLD));
 	vec3 lo = (inverse(MODEL_MATRIX) * vec4(off.x, -length(off) * .4, off.y, 0.0)).xyz; VERTEX += lo; VERTEX.y *= fd;
-	tone = mix(vec3(.150,.140,.074), vec3(.096,.110,.048), n) ; tone = mix(tone, vec3(.170,.142,.082), smoothstep(.45,.8, INSTANCE_CUSTOM.x + (n - .5) * .5) * .75) * mix(.75,1.1, COLOR.r);
+	tone = mix(vec3(.138,.138,.080), vec3(.086,.106,.050), n) ; tone = mix(tone, vec3(.170,.142,.082), smoothstep(.45,.8, INSTANCE_CUSTOM.x + (n - .5) * .5) * .75) * mix(.75,1.1, COLOR.r);
 	NORMAL = normalize(vec3(NORMAL.x * .3, 1.0, NORMAL.z * .3));
 }
 void fragment(){ if (!FRONT_FACING) NORMAL = -NORMAL; float ao = mix(.42, 1.0, h); ALBEDO = tone * ao * mix(1.0,.78,wetness); ROUGHNESS = mix(.9,.68,wetness); SPECULAR = .0; BACKLIGHT = tone * .22 * h; AO = ao; AO_LIGHT_AFFECT = .3; }

@@ -214,7 +214,8 @@ func _senses(dt: float) -> void:
 	elif target and aware[target] >= .55 and state in [IDLE, PATROL]: state = ALERT; wait = .6; set_meta("sus", mem[target].pos); _bark("susp2", 0)
 func _clear(sp: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> bool: return sp.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty()
 func _contact(t: Node3D) -> void: # shout: friends in earshot learn roughly where, after they have heard it
-	_bark("contact" if randf() < .5 else "contact2", 1); var p: Vector3 = t.global_position
+	if team == 1 or Game.mission.clock > 14 or t.global_position.distance_to(global_position) < 60: _bark("contact" if randf() < .5 else "contact2", 1)
+	var p: Vector3 = t.global_position
 	for m: Soldier in mates():
 		if m == self or not m.alive() or m.global_position.distance_to(global_position) > 42: continue
 		var w: WeakRef = weakref(m); get_tree().create_timer(randf_range(.4, 1.4)).timeout.connect(func(): var s: Soldier = w.get_ref(); if s and s.alive() and is_instance_valid(t): s.aware[t] = maxf(s.aware.get(t, 0.0), .9); if not s.see: s.mem[t] = {pos = p + Vector3(randf_range(-3, 3), 0, randf_range(-3, 3)), t = s._now(), seen = false}; if s.state in [IDLE, PATROL, ALERT, SEARCH]: s.state = FIGHT; s.think = .1)

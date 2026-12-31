@@ -134,11 +134,12 @@ func _win() -> void: if not over and not pl.dead: over = true; pl.frozen = true;
 
 # ------------------------------------------------------------------ 01 First contact
 func _m1() -> void:
-	var C := Vector2(-88, 33); var road := [Vector2(-131, 132), Vector2(-124, 126), Vector2(-136, 145)]
+	var C := Vector2(-88, 33); var road := [Vector2(-128, 120), Vector2(-120, 112), Vector2(-131, 126)]
 	if cp == 0:
 		place(Vector2(-150, 205), -14); Sfx.speak("m1_intro"); obj("Follow the road to the village", mark(Vector2(-118, 122)))
-		enemy(Vector2(-126, 131), {route = road}); enemy(Vector2(-134, 128), {yaw = 200.0}); enemy(Vector2(-118, 124), {route = [Vector2(-118, 124), Vector2(-108, 114)]})
-		await wait(9); Sfx.speak("m1_road", "Voss"); await until(near(Vector2(-120, 124), 24)); await until(func(): return left() == 0 or near(Vector2(-112, 112), 14).call()); Sfx.speak("m1_shots", "Dekker")
+		enemy(Vector2(-122, 117), {route = road}); enemy(Vector2(-129, 113), {yaw = 200.0}); enemy(Vector2(-110, 112), {route = [Vector2(-110, 112), Vector2(-102, 106)]})
+		await wait(5); if hot <= 0: Sfx.speak("m1_road", "Voss")
+		await until(near(Vector2(-120, 124), 24)); await until(func(): return left() == 0 or near(Vector2(-112, 112), 14).call()); Sfx.speak("m1_shots", "Dekker")
 		for i in 3: Sfx.at("dist", world.gp(Vector2(-80, 20)), 6, 1, 700, 40); await wait(.35)
 		checkpoint(1)
 	else: if cp == 1: place(Vector2(-116, 118), -30)
@@ -206,7 +207,8 @@ func _m3() -> void:
 	await wait(9); _win()
 func _ride(lz: Vector3) -> void: # climb out with the player looking back at the valley
 	for s in team: s.visible = false; s.rig.visible = false; s.global_position = lz + Vector3(0, -60, 0); s.set_physics_process(false)
-	heli.fly(lz + Vector3(-60, 46, 130), 24); pl.set_meta("seat", heli); pl.collision_layer = 0; pl.collision_mask = 0
+	var hud: Variant = get_parent().get("hud"); if hud: hud.fade = 1.0
+	obj("Leaving Blackridge"); heli.fly(lz + Vector3(-60, 40, 190), 26); pl.set_meta("seat", heli); pl.collision_layer = 0; pl.collision_mask = 0
 func _smoke(p: Vector3) -> void: FX.column(p, .28, .34); Sfx.at("hit_metal", p, -4)
 func _leash_zone() -> void: # leaving the field loses the landing zone
 	while not over:
