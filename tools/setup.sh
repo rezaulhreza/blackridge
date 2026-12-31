@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 python3 tools/fetch_assets.py
-mkdir -p assets/chars
+mkdir -p assets/chars shots build; touch shots/.gdignore build/.gdignore
 [ -s assets/chars/soldier.glb ] || curl -fL -o assets/chars/soldier.glb https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb
 python3 tools/gen_tex.py uniforms
 godot --headless --import
