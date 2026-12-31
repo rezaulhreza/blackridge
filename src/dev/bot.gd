@@ -26,6 +26,9 @@ func snap(nm: String) -> void: await Game.photo("res://shots/p_%s.png" % nm)
 func _process(dt: float) -> void:
 	var vp := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true); gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp); cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + Performance.get_monitor(Performance.TIME_PROCESS) * 0.0 + RenderingServer.get_frame_setup_time_cpu(); gn += 1
 	clock += dt / Engine.time_scale; acc += dt / Engine.time_scale; fr += 1; worst = maxf(worst, dt / Engine.time_scale); var m := Game.mission; var p := Game.player; var main: Node = get_parent()
+	if acc > 5 and o.has("who") and m and p:
+		say("  target %s path %d/%d to marker %.1f" % [p.target, pi, path.size(), p.global_position.distance_to(m.marker) if m.marker != Vector3.INF else 0.0])
+		for s in m.foes: if is_instance_valid(s) and not s.dead: say("  foe %s st %d at %s d %.0f goal %s path %d cover %s hp %d press %s" % [s.kind, s.state, s.global_position.snapped(Vector3.ONE), s.global_position.distance_to(p.global_position), s.goal.snapped(Vector3.ONE) if "goal" in s else "-", s.path.size(), s.cover != Vector3.INF, s.hp, s.get("press")])
 	if acc > 5: say("ms/frame %.1f worst %.0f  gpu %.1f cpu %.1f vram %d  hp %d  foes %d  pos %s  kills %d draws %d" % [acc / fr * 1000, worst * 1000, gpu / maxi(gn, 1), cpu / maxi(gn, 1), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, p.hp if p else 0.0, m.left() if m else 0, p.global_position.snapped(Vector3.ONE) if p else Vector3.ZERO, m.kills if m else 0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); acc = 0.0; gpu = 0.0; cpu = 0.0; gn = 0; fr = 0; worst = 0
 	if clock > float(o.get("limit", "50")): say("limit"); get_tree().quit(); set_process(false); return
 	shot_t -= dt / Engine.time_scale
@@ -70,7 +73,7 @@ func drive(dt: float, p: Player, m: Mission) -> void:
 			if pi < path.size() and (Vector2(p.global_position.x - goal.x, p.global_position.z - goal.z).length() > reach or absf(p.global_position.y - goal.y) > 2.0):
 				var q := path[pi]; if Vector2(q.x - p.global_position.x, q.z - p.global_position.z).length() < .45: pi = mini(pi + 1, path.size() - 1); q = path[pi]
 				var d := q - p.global_position; p.yaw = lerp_angle(p.yaw, atan2(-d.x, -d.z), 1 - exp(-dt * 8)); p.pitch = lerpf(p.pitch, 0, dt * 4); if absf(angle_difference(p.yaw, atan2(-d.x, -d.z))) < .5: f.fwd = 1.0; if Vector2(p.global_position.x - goal.x, p.global_position.z - goal.z).length() > 14: f.sprint = 1.0
-				stuck = stuck + dt if p.global_position.distance_to(lp) < dt * .3 else 0.0; lp = p.global_position; if stuck > .8: stuck = 0; f.jump = 1.0; if stuck == 0 and p.vaulting == false: say("bot blocked at %s heading %s" % [p.global_position.snapped(Vector3.ONE * .1), q.snapped(Vector3.ONE * .1)])
+				stuck = stuck + dt if p.global_position.distance_to(lp) < dt * .3 else 0.0; lp = p.global_position; if stuck > .8: stuck = 0; f.jump = 1.0; if stuck == 0 and p.vaulting == false: var hit := p.get_last_slide_collision(); say("bot blocked at %s heading %s by %s" % [p.global_position.snapped(Vector3.ONE * .1), q.snapped(Vector3.ONE * .1), (hit.get_collider() as Node).get_path() if hit else "-"])
 			var to := goal - eye; if to.length() < 2.4 or (path.size() and pi >= path.size() - 1 and path[-1].distance_to(p.global_position) < .6): p.yaw = lerp_angle(p.yaw, atan2(-to.x, -to.z), dt * 8); p.pitch = lerpf(p.pitch, asin(to.normalized().y), dt * 8)
 		if p.target:
 			if p.target is Door: f.use = 1.0 if not p.target.open and fmod(clock, .5) < .25 else 0.0
