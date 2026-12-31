@@ -19,7 +19,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; for a in args: o[a.get_slice("=", 0)] = a.get_slice("=", 1) if a.contains("=") else "1"
 	Game.shot_mode = true; Engine.time_scale = float(o.get("speed", "1")); Engine.max_physics_steps_per_frame = 16
 func say(s: String) -> void: print("QA %5.1f %s" % [Game.mission.clock if Game.mission else clock, s])
-func snap(nm: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("res://shots/p_%s.png" % nm)
+func snap(nm: String) -> void: await Game.photo("res://shots/p_%s.png" % nm)
 func _process(dt: float) -> void:
 	clock += dt / Engine.time_scale; acc += dt / Engine.time_scale; fr += 1; worst = maxf(worst, dt / Engine.time_scale); var m := Game.mission; var p := Game.player; var main: Node = get_parent()
 	if acc > 5: say("ms/frame %.1f worst %.0f  hp %d  foes %d  pos %s  kills %d draws %d" % [acc / fr * 1000, worst * 1000, p.hp if p else 0.0, m.left() if m else 0, p.global_position.snapped(Vector3.ONE) if p else Vector3.ZERO, m.kills if m else 0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); acc = 0; fr = 0; worst = 0
@@ -49,11 +49,11 @@ func drive(dt: float, p: Player, m: Mission) -> void:
 		if goal != Vector3.INF:
 			re -= dt; if re <= 0: re = 1.2; path = NavigationServer3D.map_get_path(p.get_world_3d().navigation_map, p.global_position, goal, true); pi = 1
 			var reach := 1.3
-			if pi < path.size() and Vector2(p.global_position.x - goal.x, p.global_position.z - goal.z).length() > reach:
+			if pi < path.size() and (Vector2(p.global_position.x - goal.x, p.global_position.z - goal.z).length() > reach or absf(p.global_position.y - goal.y) > 2.0):
 				var q := path[pi]; if Vector2(q.x - p.global_position.x, q.z - p.global_position.z).length() < .45: pi = mini(pi + 1, path.size() - 1); q = path[pi]
 				var d := q - p.global_position; p.yaw = lerp_angle(p.yaw, atan2(-d.x, -d.z), 1 - exp(-dt * 8)); p.pitch = lerpf(p.pitch, 0, dt * 4); if absf(angle_difference(p.yaw, atan2(-d.x, -d.z))) < .5: f.fwd = 1.0; if Vector2(p.global_position.x - goal.x, p.global_position.z - goal.z).length() > 14: f.sprint = 1.0
 				stuck = stuck + dt if p.global_position.distance_to(lp) < dt * .3 else 0.0; lp = p.global_position; if stuck > .8: stuck = 0; f.jump = 1.0; if stuck == 0 and p.vaulting == false: say("bot blocked at %s heading %s" % [p.global_position.snapped(Vector3.ONE * .1), q.snapped(Vector3.ONE * .1)])
-			var to := goal - eye; if to.length() < 2.6: p.yaw = lerp_angle(p.yaw, atan2(-to.x, -to.z), dt * 8); p.pitch = lerpf(p.pitch, asin(to.normalized().y), dt * 8)
+			var to := goal - eye; if to.length() < 2.4 or (path.size() and pi >= path.size() - 1 and path[-1].distance_to(p.global_position) < .6): p.yaw = lerp_angle(p.yaw, atan2(-to.x, -to.z), dt * 8); p.pitch = lerpf(p.pitch, asin(to.normalized().y), dt * 8)
 		if p.target:
 			if p.target is Door: f.use = 1.0 if not p.target.open and fmod(clock, .5) < .25 else 0.0
 			elif p.target is UsePoint or p.target is Soldier: f.use = 1.0
