@@ -28,7 +28,7 @@ void fragment(){
 	float f = max(0.0, 1.0 - m - g - v);
 	float t = m + g + v + f; m/=t; g/=t; v/=t; f/=t;
 	vec3 al = vec3(0.0), nn = vec3(0.0), ar = vec3(0.0); vec2 u;
-	if (f > .01) { u = wp.xz * .36; al += f * textureGrad(d0,u,dx*.36,dy*.36).rgb * mix(vec3(.72,.62,.50), vec3(.98,.86,.7), mac.r); nn += f * textureGrad(n0,u,dx*.36,dy*.36).rgb; ar += f * textureGrad(a0,u,dx*.36,dy*.36).rgb; }
+	if (f > .01) { u = wp.xz * .36; al += f * textureGrad(d0,u,dx*.36,dy*.36).rgb * mix(vec3(.36,.31,.24), vec3(.56,.48,.38), mac.r); nn += f * textureGrad(n0,u,dx*.36,dy*.36).rgb; ar += f * textureGrad(a0,u,dx*.36,dy*.36).rgb; }
 	if (g > .01) { u = wp.xz * .42; al += g * textureGrad(d1,u,dx*.42,dy*.42).rgb * mix(vec3(.150,.165,.100), vec3(.245,.235,.150), mac.g); nn += g * textureGrad(n1,u,dx*.42,dy*.42).rgb; ar += g * textureGrad(a1,u,dx*.42,dy*.42).rgb; }
 	if (m > .01) { u = wp.xz * .40; al += m * textureGrad(d2,u,dx*.4,dy*.4).rgb * mix(vec3(.72,.62,.52), vec3(.95,.82,.68), mac.b); nn += m * textureGrad(n2,u,dx*.4,dy*.4).rgb; ar += m * textureGrad(a2,u,dx*.4,dy*.4).rgb; }
 	if (v > .01) { u = wp.xz * .33; al += v * textureGrad(d3,u,dx*.33,dy*.33).rgb * mix(vec3(.62), vec3(.85), mac.r); nn += v * textureGrad(n3,u,dx*.33,dy*.33).rgb; ar += v * textureGrad(a3,u,dx*.33,dy*.33).rgb; }
