@@ -119,7 +119,8 @@ func house(c: Dictionary) -> Node3D:
 			k.beam("planks", Vector3(sx1 + .1, y0 + .06, sz1 - .04), Vector3(sx1 - RUN - .05, y0 + FH - .02, sz1 - .04), .05, .26)
 			for i in 6: k.box("planks", Transform3D(Basis(), Vector3(sx1 - .3 - i * .58, y0 + .6 + (.18 + i * .58) * FH / RUN, sz1 - .04)), Vector3(.045, .95, .045), .004)
 			k.beam("planks", Vector3(sx1 - .1, y0 + 1.05, sz1 - .04), Vector3(sx1 - RUN + .1, y0 + 1.05 + (RUN - .2) * FH / RUN, sz1 - .04), .06, .05); k.collide = true
-			var up := y0 + FH; k.collide = true; var q := k.surf.duplicate(); var tmp := MeshKit.new(); tmp.quad("x", Vector3(sx1 + .12, y0, sz1 - .02), Vector3(sx1 + .12, y0, sz0), Vector3(sx1 - RUN + .02, up, sz0), Vector3(sx1 - RUN + .02, up, sz1 - .02)); k.col_faces.append_array(tmp.col_faces)
+			var up := y0 + FH; k.collide = true; var q := k.surf.duplicate(); var tmp := MeshKit.new(); tmp.quad("x", Vector3(sx1 + .12, y0, sz1 - .02), Vector3(sx1 + .12, y0, sz0), Vector3(sx1 - RUN + .02, up, sz0), Vector3(sx1 - RUN + .02, up, sz1 - .02)); var rail := [Vector3(sx1 + .02, y0, sz1 - .04), Vector3(sx1 - RUN + .3, up - .25, sz1 - .04), Vector3(sx1 - RUN + .3, up + .9, sz1 - .04), Vector3(sx1 + .02, y0 + 1.1, sz1 - .04)] # solid handrail, or heads catch the floor above
+			tmp.quad("x", rail[0], rail[1], rail[2], rail[3]); tmp.quad("x", rail[3], rail[2], rail[1], rail[0]); k.col_faces.append_array(tmp.col_faces)
 			for i in 5: k.box("planks", Transform3D(Basis(), Vector3(sx1 - RUN + .05 + i * .85, up + .48, sz1 + .03)), Vector3(.05, .95, .05), .004)
 			k.box("planks", Transform3D(Basis(), Vector3(sx1 - RUN * .5, up + .97, sz1 + .03)), Vector3(RUN, .06, .07), .006)
 		k.expose = 1
