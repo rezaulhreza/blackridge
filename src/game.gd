@@ -81,13 +81,14 @@ func apply() -> void:
 	if not shot_mode: win.mode = Window.MODE_FULLSCREEN if cfg.fullscreen else Window.MODE_WINDOWED
 	Engine.max_fps = [0, 60, 30][cfg.fps]
 	# The panel is far denser than the M2 can shade at 60 fps, so 3D renders at a target height and MetalFX rebuilds it.
-	var target: float = [620.0, 760.0, 900.0, 1100.0][cfg.scale]; vp.scaling_3d_scale = clampf(target / maxf(win.size.y, 1), .3, 1.0)
+	var out: float = minf([1080.0, 1080.0, 1400.0, 4000.0][q], win.size.y); win.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT; win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND; win.content_scale_size = Vector2i(roundi(win.size.x * out / maxf(win.size.y, 1)), int(out))
+	var target: float = [600.0, 720.0, 900.0, 1100.0][cfg.scale]; vp.scaling_3d_scale = clampf(target / maxf(out, 1), .3, 1.0)
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_TEMPORAL if OS.get_name() == "macOS" and RenderingServer.get_current_rendering_driver_name() == "metal" else Viewport.SCALING_3D_MODE_FSR2
 	vp.msaa_3d = Viewport.MSAA_DISABLED; vp.use_taa = false; vp.fsr_sharpness = .3; vp.mesh_lod_threshold = [3.0, 1.6, 1.0, .7][q]; vp.positional_shadow_atlas_size = [1024, 2048, 2048, 4096][q]
 	RenderingServer.directional_shadow_atlas_set_size([1536, 2048, 3072, 4096][q], true); RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 2, 3][q])
 	if world and world.env:
-		world.env.volumetric_fog_enabled = q > 0; world.env.ssao_enabled = q > 0; world.env.ssil_enabled = q > 2; world.env.ssr_enabled = q > 2; world.sun.directional_shadow_max_distance = [55, 90, 110, 140][q]; world.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-		RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 3 else 96, 48 if q < 3 else 64)
+		world.env.volumetric_fog_enabled = q > 0; world.env.ssao_enabled = q > 0; world.env.ssil_enabled = q > 2; world.env.ssr_enabled = q > 2; world.sun.directional_shadow_max_distance = [50, 80, 110, 140][q]; world.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		RenderingServer.environment_set_volumetric_fog_volume_size([48, 56, 64, 96][q], [32, 40, 48, 64][q]); RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW if q < 2 else RenderingServer.ENV_SSAO_QUALITY_LOW, true, .5, 2, 50, 300)
 		var k: float = [.62, 1.0, 1.25, 1.6][q]
 		for n: MultiMeshInstance3D in get_tree().get_nodes_in_group("grass"): n.visibility_range_end = ([24.0, 66.0][n.get_meta("lod")] if n.has_meta("lod") else 52.0) * k; n.visibility_range_begin = 24.0 * k if n.get_meta("lod", 0) == 1 else 0.0; n.multimesh.visible_instance_count = int(n.multimesh.instance_count * [.5, .85, 1.0, 1.0][q])
 		for n: MultiMeshInstance3D in get_tree().get_nodes_in_group("veg"): var l: int = n.get_meta("veg"); n.visibility_range_begin = [0.0, 52.0, 118.0][l] * minf(k, 1.3); n.visibility_range_end = [52.0, 118.0, 0.0][l] * minf(k, 1.3)

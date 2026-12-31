@@ -13,6 +13,8 @@ var sub_t := 0.0
 var toasts := [] # [text, time]
 var hurts := []  # [world direction, time]
 var scr: ShaderMaterial
+var smear: ColorRect
+var veil: ColorRect
 var fade := 1.0
 var fade_to := 0.0
 var u := 1.0
@@ -22,19 +24,19 @@ const AMBER := Color(.96, .74, .36)
 const FOE := Color(.90, .34, .26)
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; var c := ColorRect.new(); c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE; c.show_behind_parent = true; scr = ShaderMaterial.new(); scr.shader = load("res://shaders/screen.gdshader"); c.material = scr; add_child(c); Sfx.subtitle.connect(_sub)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; var c := ColorRect.new(); c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE; c.show_behind_parent = true; scr = ShaderMaterial.new(); scr.shader = load("res://shaders/screen.gdshader"); c.material = scr; add_child(c); smear = c; veil = ColorRect.new(); veil.set_anchors_and_offsets_preset(PRESET_FULL_RECT); veil.mouse_filter = MOUSE_FILTER_IGNORE; veil.show_behind_parent = true; var vm := ShaderMaterial.new(); vm.shader = Shader.new(); vm.shader.code = "shader_type canvas_item; uniform float fade = 0.0; void fragment(){ vec2 c = UV - .5; COLOR = vec4(0.0, 0.0, 0.0, max(fade, .20 * smoothstep(.10, .52, dot(c, c)))); }"; veil.material = vm; add_child(veil); Sfx.subtitle.connect(_sub)
 func bind(p: Player, m: Mission) -> void:
 	pl = p; p.hurt_from.connect(func(d, _x): hurts.append([d, 1.6])); m.toast.connect(func(t): toasts.append([t, 3.6]); if toasts.size() > 3: toasts.pop_front()); m.objective_changed.connect(func(): obj_t = 9.0); obj_t = 9; sub = ""; toasts.clear(); hurts.clear(); fade = 1; fade_to = 0
 func _sub(w: String, t: String) -> void: if t != "": who = w; sub = t; sub_t = 2.0 + t.length() * .052
 func _process(dt: float) -> void:
-	fade = move_toward(fade, fade_to, dt * .9); scr.set_shader_parameter("fade", fade)
+	fade = move_toward(fade, fade_to, dt * .9); scr.set_shader_parameter("fade", fade); (veil.material as ShaderMaterial).set_shader_parameter("fade", fade)
 	if pl == null or not is_instance_valid(pl): return
 	obj_t -= dt; sub_t -= dt; ammo_t -= dt; var am: Array = [pl.gun, pl.ammo[pl.gun][0], pl.ammo[pl.gun][1], pl.frags, pl.bandages]
 	if am != last_ammo: last_ammo = am; ammo_t = 4.5
 	for q in toasts: q[1] -= dt
 	for q in hurts: q[1] -= dt
 	toasts = toasts.filter(func(q): return q[1] > 0); hurts = hurts.filter(func(q): return q[1] > 0)
-	scr.set_shader_parameter("hurt", clampf(1.0 - pl.hp / 78.0, 0, 1)); scr.set_shader_parameter("supp", pl.supp); scr.set_shader_parameter("shock", clampf(Sfx.muffle * 1.1 - .2, 0, 1) if not pl.dead else 0.0); scr.set_shader_parameter("dead", 1.0 if pl.dead else 0.0); queue_redraw()
+	scr.set_shader_parameter("hurt", clampf(1.0 - pl.hp / 78.0, 0, 1)); scr.set_shader_parameter("supp", pl.supp); scr.set_shader_parameter("shock", clampf(Sfx.muffle * 1.1 - .2, 0, 1) if not pl.dead else 0.0); scr.set_shader_parameter("dead", 1.0 if pl.dead else 0.0); smear.visible = pl.dead or pl.hp < 76 or pl.supp > .03 or Sfx.muffle > .2; veil.visible = not smear.visible; queue_redraw() # the smear copies the whole picture, so it only runs when it shows
 	if pl.down("cmd_follow") or pl.torch_on and false: obj_t = maxf(obj_t, 3)
 func txt(p: Vector2, s: String, px: float, c: Color, al := 0, bold := false) -> float: # al: 0 left, 1 centre, 2 right
 	var f := f_b if bold else f_m; var z := int(px * u); var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x; p.x -= w * [0.0, .5, 1.0][al]; draw_string(f, p + Vector2(1, 1.5) * u, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, Color(0, 0, 0, c.a * .55)); draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, c); return w
@@ -76,8 +78,8 @@ func _draw() -> void:
 func _subtitle(p: Vector2) -> void: var a := clampf(sub_t * 2, 0, 1); var w1 := f_b.get_string_size(who + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, int(30 * u)).x; var w := f_m.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, int(30 * u)).x; var x := p.x - (w + w1) * .5; draw_rect(Rect2(x - 16 * u, p.y - 32 * u, w + w1 + 32 * u, 46 * u), Color(0, 0, 0, .34 * a)); txt(Vector2(x, p.y), who, 30, al(AMBER, a), 0, true); txt(Vector2(x + w1, p.y), sub, 30, al(INK, a))
 func _marker(w: Vector3, oa: float) -> void:
 	var c := pl.cam; var d := c.global_position.distance_to(w); if d < 4: return
-	var back := (w - c.global_position).dot(-c.global_basis.z) < 0; var p := c.unproject_position(w); var e := 70 * u; if back: p = size - p; p.y = size.y - e
-	var on := Rect2(e, e, size.x - e * 2, size.y - e * 2).has_point(p) and not back; p = p.clamp(Vector2(e, e), size - Vector2(e, e)); var mid := p.distance_to(size * .5) < 170 * u; var a := (.34 if mid or pl.aiming else .85); a = maxf(a, oa * .85) if not pl.aiming else .3
+	var back := (w - c.global_position).dot(-c.global_basis.z) < 0; var p := c.unproject_position(w); var e := 70 * u; var low := size.y - 210 * u; if back: p = size - p; p.y = low
+	var on := Rect2(e, e, size.x - e * 2, size.y - e * 2).has_point(p) and not back; p = p.clamp(Vector2(e, e), Vector2(size.x - e, low)); var mid := p.distance_to(size * .5) < 170 * u; var a := (.34 if mid or pl.aiming else .85); a = maxf(a, oa * .85) if not pl.aiming else .3
 	var r := 7.0 * u; draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)]), al(AMBER, a)); txt(p + Vector2(0, 32 * u), "%d m" % int(d), 22, al(INK, a), 1); if not on: pass
 func _tag(s: Soldier, hot: bool) -> void:
 	var c := pl.cam; var w := s.global_position + Vector3(0, 2.05 if not hot else .9, 0); if (w - c.global_position).dot(-c.global_basis.z) < 0: return
