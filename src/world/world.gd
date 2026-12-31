@@ -392,7 +392,7 @@ func bake_nav() -> Array:
 	var tiles := []; var S := 84.0
 	for z in 6:
 		for x in 6:
-			var m := NavigationMesh.new(); m.cell_size = .25; m.cell_height = .2; m.agent_radius = .5; m.agent_height = 1.8; m.agent_max_climb = .4; m.agent_max_slope = 48; m.border_size = 1.5; m.region_min_size = 20; m.edge_max_error = 1.1; m.filter_ledge_spans = false; m.filter_walkable_low_height_spans = true
+			var m := NavigationMesh.new(); m.cell_size = .12; m.cell_height = .1; m.agent_radius = .24; m.agent_height = 1.8; m.agent_max_climb = .4; m.agent_max_slope = 48; m.border_size = 1.5; m.region_min_size = 12; m.edge_max_error = 1.2; m.filter_ledge_spans = false; m.filter_walkable_low_height_spans = true
 			m.filter_baking_aabb = AABB(Vector3(-252 + x * S - 1.5, -60, -252 + z * S - 1.5), Vector3(S + 3, 150, S + 3)); NavigationServer3D.bake_from_source_geometry_data_async(m, src); tiles.append(m)
 	for m in tiles:
 		while NavigationServer3D.is_baking_navigation_mesh(m): await get_tree().process_frame

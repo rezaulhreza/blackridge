@@ -7,6 +7,7 @@ var w: Node3D
 var r := RandomNumberGenerator.new()
 func _init(world: Node3D): w = world
 
+const RUN := 3.4 # length of a stair flight
 ## Wall in plan from a to b (outside on the right of a->b). holes: [centre, width, sill, height]
 func wall(k: MeshKit, a: Vector2, b: Vector2, y0: float, h: float, t: float, mo: String, mi: String, holes := []) -> void:
 	var L := a.distance_to(b); var d := (b - a) / L; var n := Vector2(-d.y, d.x)
@@ -15,16 +16,18 @@ func wall(k: MeshKit, a: Vector2, b: Vector2, y0: float, h: float, t: float, mo:
 		if s1 - s0 < .005 or yb - ya < .005: return
 		k.expose = 1.0; k.quad(mo, P.call(s1, ya, 1), P.call(s0, ya, 1), P.call(s0, yb, 1), P.call(s1, yb, 1))
 		var e := k.expose; k.expose = 0.0; k.quad(mi, P.call(s0, ya, -1), P.call(s1, ya, -1), P.call(s1, yb, -1), P.call(s0, yb, -1)); k.expose = e
-	holes.sort_custom(func(x, y): return x[0] < y[0]); var cur := 0.0
+	holes.sort_custom(func(x, y): return x[0] < y[0]); var cur := 0.0; var edge := 0.0; var caps := []
 	for q in holes:
 		var s0: float = q[0] - q[1] * .5; var s1: float = q[0] + q[1] * .5; var ya: float = y0 + q[2]; var yb: float = ya + q[3]
 		face.call(cur, s0, y0, y0 + h); face.call(s0, s1, y0, ya); face.call(s0, s1, yb, y0 + h); cur = s1; k.expose = .3
 		k.quad(mo, P.call(s0, ya, 1), P.call(s0, ya, -1), P.call(s0, yb, -1), P.call(s0, yb, 1)); k.quad(mo, P.call(s1, ya, -1), P.call(s1, ya, 1), P.call(s1, yb, 1), P.call(s1, yb, -1))
-		k.quad(mo, P.call(s0, yb, 1), P.call(s0, yb, -1), P.call(s1, yb, -1), P.call(s1, yb, 1))
+		if yb < y0 + h - .01: k.quad(mo, P.call(s0, yb, 1), P.call(s0, yb, -1), P.call(s1, yb, -1), P.call(s1, yb, 1))
+		else: caps.append([edge, s0]); edge = s1
 		if q[2] > .01: k.quad(mo, P.call(s0, ya, -1), P.call(s0, ya, 1), P.call(s1, ya, 1), P.call(s1, ya, -1))
 	face.call(cur, L, y0, y0 + h); k.expose = 1.0
 	k.quad(mo, P.call(0, y0, 1), P.call(0, y0, -1), P.call(0, y0 + h, -1), P.call(0, y0 + h, 1)); k.quad(mo, P.call(L, y0, -1), P.call(L, y0, 1), P.call(L, y0 + h, 1), P.call(L, y0 + h, -1))
-	k.quad(mo, P.call(L, y0 + h, 1), P.call(0, y0 + h, 1), P.call(0, y0 + h, -1), P.call(L, y0 + h, -1))
+	caps.append([edge, L])
+	for q in caps: k.quad(mo, P.call(q[1], y0 + h, 1), P.call(q[0], y0 + h, 1), P.call(q[0], y0 + h, -1), P.call(q[1], y0 + h, -1))
 
 func at(a: Vector2, b: Vector2, s: float, y: float) -> Transform3D: # local frame on a wall: +z out, x along
 	var d := (b - a).normalized(); var p := a + d * s; var n := Vector3(-d.y, 0, d.x); return Transform3D(Basis(Vector3.UP.cross(n), Vector3.UP, n), Vector3(p.x, y, p.y))
@@ -60,14 +63,16 @@ func house(c: Dictionary) -> Node3D:
 	k.box("concrete", Transform3D(Basis(), Vector3(0, -.62, 0)), Vector3(W + .12, 1.2, D + .12)); var fm: String = c.get("floor", "wood_floor"); k.expose = 0; k.quad(fm, Vector3(-hx, .012, hz), Vector3(hx, .012, hz), Vector3(hx, .012, -hz), Vector3(-hx, .012, -hz)); k.expose = 1
 	var cor := [Vector2(-hx, hz), Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(hx, hz)] # left, back, right, front with outside on the right
 	var doorx: float = c.get("door", .5); var stair := fl > 1; var px: float = W * c.get("part", .5) - hx
+	var nd := int(W / 3.1); var dc := hx - W * (clampi(int((1.0 - doorx) * nd), 0, nd - 1) + .5) / nd # keep the partition clear of the front door
+	if absf(px - dc) < 1.0: px = dc + (1.3 if px >= dc else -1.3)
 	for f in fl:
 		var y0 := f * FH
 		for s in 4:
 			var a: Vector2 = cor[s]; var b: Vector2 = cor[(s + 1) % 4]; var L := a.distance_to(b); var holes := []; var wins := []; var n := int(L / 3.1); var im: String = c.int if s != 1 else ("tiles" if c.seed % 3 == 0 and f == 0 else c.int)
 			for i in n:
 				var q := L * (i + .5) / n
-				if f == 0 and s == 3 and absf(q / L - (1.0 - doorx)) < .5 / n: holes.append([q, 1.06, 0.0, 2.12]); wins.append([q, -1]); continue
-				if f == 0 and s == 1 and i == n - 1 and c.get("back", true): holes.append([q, 1.06, 0.0, 2.12]); wins.append([q, -1]); continue
+				if f == 0 and s == 3 and i == clampi(int((1.0 - doorx) * n), 0, n - 1): holes.append([q, 1.20, 0.0, 2.12]); wins.append([q, -1]); continue
+				if f == 0 and s == 1 and i == n - 1 and c.get("back", true): holes.append([q, 1.20, 0.0, 2.12]); wins.append([q, -1]); continue
 				if stair and s == 1 and i < n - 1 and f == 0: continue
 				if s in [0, 2] and i == n - 1 and n > 1 and r.randf() < .3: continue
 				holes.append([q, 1.15, .92, 1.32]); wins.append([q, (1 if r.randf() < broken else (2 if r.randf() < .3 else 0))])
@@ -76,21 +81,22 @@ func house(c: Dictionary) -> Node3D:
 				if q[1] >= 0: window(root, k, at(a, b, q[0], y0 + .92), 1.15, 1.32, q[1])
 				else:
 					var x := at(a, b, q[0], 0); k.collide = false
-					for e in [-1, 1]: k.box("paint_wood", x * Transform3D(Basis(), Vector3(e * .50, 1.06, 0)), Vector3(.06, 2.12, T + .05), .006)
-					k.box("paint_wood", x * Transform3D(Basis(), Vector3(0, 2.10, 0)), Vector3(1.06, .05, T + .05), .006); k.collide = true
+					for e in [-1, 1]: k.box("paint_wood", x * Transform3D(Basis(), Vector3(e * .57, 1.06, 0)), Vector3(.06, 2.12, T + .05), .006)
+					k.box("paint_wood", x * Transform3D(Basis(), Vector3(0, 2.10, 0)), Vector3(1.20, .05, T + .05), .006); k.collide = true
 					k.box("concrete", x * Transform3D(Basis(), Vector3(0, -.10, T * .5 + .34)), Vector3(1.5, .20, .66), .015); k.box("concrete", x * Transform3D(Basis(), Vector3(0, -.36, T * .5 + .62)), Vector3(1.7, .40, 1.0), .015)
 					k.collide = false; k.box("corr_rust", x * Transform3D(Basis(Vector3.RIGHT, .32), Vector3(0, 2.42, T * .5 + .42)), Vector3(1.6, .025, 1.0)); k.beam("planks", x * Vector3(-.7, 1.98, T * .5), x * Vector3(-.7, 2.34, T * .5 + .8), .05); k.beam("planks", x * Vector3(.7, 1.98, T * .5), x * Vector3(.7, 2.34, T * .5 + .8), .05); k.collide = true
-					var dr := Door.make(.94, 2.06); dr.transform = x * Transform3D(Basis(), Vector3(-.47, .015, 0)); root.add_child(dr)
+					for e in 3: k.box("concrete", x * Transform3D(Basis(), Vector3(0, -.62 - e * .2, T * .5 + .95 + e * .3)), Vector3(1.8 + e * .1, .52, 1.0), .015) # further steps show where the ground falls away
+					var dr := Door.make(1.08, 2.06); dr.transform = x * Transform3D(Basis(), Vector3(-.54, .015, 0)); root.add_child(dr)
 					if r.randf() < .3: dr.basis = dr.basis.rotated(Vector3.UP, -1.4)
 		# partitions
 		var pm: String = c.int; var gap := D * (.36 if f == 0 else .62); wall(k, Vector2(px, hz - T * .5), Vector2(px, -hz + T * .5), y0, FH - .12, .12, pm, pm, [[gap, 1.1, 0.0, 2.1]])
-		if W > 8 and not (stair and px > 0): wall(k, Vector2(-hx + T * .5, -.2), Vector2(px - .06, -.2), y0, FH - .12, .12, pm, pm, [[(px + hx) * .62, 1.05, 0.0, 2.1]])
+		if W > 8 and not (stair and px > 0): wall(k, Vector2(-hx + T * .5, -.2), Vector2(px - .06, -.2), y0, FH - .12, .12, pm, pm, [[(px + hx) * .62, 1.20, 0.0, 2.1]])
 		k.collide = false
 		for e in [-1, 1]: k.box("planks", Transform3D(Basis(), Vector3(px, y0 + 1.05, hz - T * .5 - gap + e * .58)), Vector3(.17, 2.1, .06), .005)
 		k.collide = true
 		# ceiling / slab above, leaving the stairwell open
 		var cy := y0 + FH; var top := f == fl - 1; var sx0 := -hx + T * .5 + .05; var sx1 := sx0 + 4.5; var sz0 := -hz + T * .5; var sz1 := sz0 + 1.12; var bits := []
-		if stair and not top: bits = [Rect2(-hx, sz1, W, hz - sz1), Rect2(sx1, sz0, hx - sx1, 1.12)]
+		if stair and not top: bits = [Rect2(-hx, sz1, W, hz - sz1), Rect2(sx1, sz0, hx - sx1, 1.12), Rect2(-hx, sz0, sx1 - RUN + hx, 1.12)]
 		else: bits = [Rect2(-hx, -hz, W, D)]
 		k.expose = 0
 		if top: # plaster tiles so shell damage can open the roof space
@@ -107,15 +113,15 @@ func house(c: Dictionary) -> Node3D:
 				k.quad("ceiling", Vector3(q.position.x, cy - .12, q.position.y), Vector3(q.end.x, cy - .12, q.position.y), Vector3(q.end.x, cy - .12, q.end.y), Vector3(q.position.x, cy - .12, q.end.y))
 			k.quad("planks", Vector3(sx1, cy - .12, sz1), Vector3(sx0, cy - .12, sz1), Vector3(sx0, cy + .01, sz1), Vector3(sx1, cy + .01, sz1)) ; k.quad("planks", Vector3(sx1, cy - .12, sz0), Vector3(sx1, cy - .12, sz1), Vector3(sx1, cy + .01, sz1), Vector3(sx1, cy + .01, sz0))
 		if stair and not top:
-			var ns := 16; k.collide = false
+			var ns := 15; k.collide = false; k.quad("planks", Vector3(sx1 - RUN, cy - .12, sz0), Vector3(sx1 - RUN, cy - .12, sz1), Vector3(sx1 - RUN, cy + .01, sz1), Vector3(sx1 - RUN, cy + .01, sz0))
 			for i in ns: # rises toward -x
-				var xx := sx1 - .15 - i * 4.25 / ns; k.box("planks", Transform3D(Basis(), Vector3(xx, y0 + (i + 1) * FH / ns - .02, (sz0 + sz1) * .5)), Vector3(4.25 / ns + .03, .04, 1.04), .006); k.box("planks", Transform3D(Basis(), Vector3(xx + 2.1 / ns, y0 + (i + .5) * FH / ns, (sz0 + sz1) * .5)), Vector3(.02, FH / ns, 1.02))
-			k.beam("planks", Vector3(sx1 + .1, y0 + .06, sz1 - .04), Vector3(sx1 - 4.3, y0 + FH - .02, sz1 - .04), .05, .26)
-			for i in 6: k.box("planks", Transform3D(Basis(), Vector3(sx1 - .3 - i * .72, y0 + .55 + i * .72 * FH / 4.25 + .1, sz1 - .04)), Vector3(.045, .95, .045), .004)
-			k.beam("planks", Vector3(sx1 - .1, y0 + 1.05, sz1 - .04), Vector3(sx1 - 4.1, y0 + 1.05 + 4.0 * FH / 4.25, sz1 - .04), .06, .05); k.collide = true
-			var up := y0 + FH; k.collide = true; var q := k.surf.duplicate(); var tmp := MeshKit.new(); tmp.quad("x", Vector3(sx1 + .12, y0, sz1 - .02), Vector3(sx1 + .12, y0, sz0), Vector3(sx1 - 4.2, up, sz0), Vector3(sx1 - 4.2, up, sz1 - .02)); k.col_faces.append_array(tmp.col_faces)
-			for i in 5: k.box("planks", Transform3D(Basis(), Vector3(sx0 + .5 + i * .85, up + .48, sz1 + .03)), Vector3(.05, .95, .05), .004)
-			k.box("planks", Transform3D(Basis(), Vector3((sx0 + sx1) * .5 + .2, up + .97, sz1 + .03)), Vector3(4.0, .06, .07), .006)
+				var xx := sx1 - .12 - i * RUN / ns; k.box("planks", Transform3D(Basis(), Vector3(xx, y0 + (i + 1) * FH / ns - .02, (sz0 + sz1) * .5)), Vector3(RUN / ns + .03, .04, 1.04), .006); k.box("planks", Transform3D(Basis(), Vector3(xx + RUN * .5 / ns, y0 + (i + .5) * FH / ns, (sz0 + sz1) * .5)), Vector3(.02, FH / ns, 1.02))
+			k.beam("planks", Vector3(sx1 + .1, y0 + .06, sz1 - .04), Vector3(sx1 - RUN - .05, y0 + FH - .02, sz1 - .04), .05, .26)
+			for i in 6: k.box("planks", Transform3D(Basis(), Vector3(sx1 - .3 - i * .58, y0 + .6 + (.18 + i * .58) * FH / RUN, sz1 - .04)), Vector3(.045, .95, .045), .004)
+			k.beam("planks", Vector3(sx1 - .1, y0 + 1.05, sz1 - .04), Vector3(sx1 - RUN + .1, y0 + 1.05 + (RUN - .2) * FH / RUN, sz1 - .04), .06, .05); k.collide = true
+			var up := y0 + FH; k.collide = true; var q := k.surf.duplicate(); var tmp := MeshKit.new(); tmp.quad("x", Vector3(sx1 + .12, y0, sz1 - .02), Vector3(sx1 + .12, y0, sz0), Vector3(sx1 - RUN + .02, up, sz0), Vector3(sx1 - RUN + .02, up, sz1 - .02)); k.col_faces.append_array(tmp.col_faces)
+			for i in 5: k.box("planks", Transform3D(Basis(), Vector3(sx1 - RUN + .05 + i * .85, up + .48, sz1 + .03)), Vector3(.05, .95, .05), .004)
+			k.box("planks", Transform3D(Basis(), Vector3(sx1 - RUN * .5, up + .97, sz1 + .03)), Vector3(RUN, .06, .07), .006)
 		k.expose = 1
 	_gable(k, W, D, fl * FH, c.roof, ext, dmg, c.get("pitch", .72))
 	# chimney, downpipes, plinth
