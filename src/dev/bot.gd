@@ -35,8 +35,22 @@ func _process(dt: float) -> void:
 	if m.objective != last: last = m.objective; say("OBJ " + last)
 	if p.fake == null: p.fake = {}
 	if o.has("god"): p.hp = 100; p.bleed = 0; for s in m.team: if s.state != Soldier.DOWN: s.hp = 100
+	if o.has("spy"): spy(dt, p, m)
 	if o.has("idle"): return
 	drive(dt, p, m)
+var sc: Camera3D
+var who: Node3D
+var spt := 0.0
+func spy(dt: float, p: Player, m: Mission) -> void: # a spectator camera that visits soldiers in turn, friend and foe
+	if sc == null: sc = Camera3D.new(); sc.fov = 50; sc.near = .05; add_child(sc)
+	spt -= dt / Engine.time_scale
+	if spt <= 0 or not is_instance_valid(who):
+		spt = float(o.get("every", "3")); var all := []; for s in m.team + m.foes: if is_instance_valid(s) and s.global_position.distance_to(p.global_position) < 90: all.append(s)
+		if all.is_empty(): return
+		who = all[n % all.size()]
+	var c: Vector3 = who.doll.centre() if who.doll else who.global_position + Vector3(0, 1.0, 0); var a := clock * .5 + n * 1.3; var at := c + Vector3(sin(a), .22, cos(a)) * 2.7
+	var h := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c, at, 1)); if h: at = c + (h.position - c) * .85
+	sc.global_position = at; sc.look_at(c); sc.make_current(); get_parent().hud.visible = false
 func drive(dt: float, p: Player, m: Mission) -> void:
 	var f := {}; var e: Soldier = null; var bd := 75.0; var sp := p.get_world_3d().direct_space_state; var eye := p.cam.global_position
 	for s in m.foes: if is_instance_valid(s) and not s.dead: var d := s.global_position.distance_to(eye); if d < bd and sp.intersect_ray(PhysicsRayQueryParameters3D.create(eye, s.center(), 1)).is_empty(): bd = d; e = s
