@@ -4,6 +4,10 @@ A single-player, first-person military game for Mac. You lead a three-person tea
 
 ![The village in mission one](docs/village.jpg)
 
+| Blackout | Last Stand |
+|---|---|
+| ![The compound at night](docs/compound.jpg) | ![The landing zone at dawn](docs/dawn.jpg) |
+
 ## Play
 
 Download the app from [Releases](../../releases), unzip it and open it. It needs a Mac with Apple silicon. A PS5 DualSense, an Xbox controller, or a keyboard and mouse all work.
@@ -25,7 +29,7 @@ The first start takes longer because the Mac prepares the graphics. Later starts
 | Squad orders | D-pad | 1 to 4 |
 | Pause | Options | Esc |
 
-You can change every control, the stick dead zones, the aim assist and the vibration in the menus. If the game does not hold a steady frame rate, set Quality to Medium or Frame rate to 30.
+You can change every control, the stick dead zones, the aim assist and the vibration in the menus. If the game does not hold a steady frame rate, set Quality to Low or Frame rate to 30.
 
 ## Build it yourself
 
