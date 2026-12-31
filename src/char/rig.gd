@@ -63,8 +63,10 @@ static func _foot(sk: Skeleton3D, c: Dictionary, ph: float, s: String) -> Vector
 	for b in ["UpLeg", "Leg", "Foot"]: var i := sk.find_bone(B + s + b); x = x * Transform3D(Basis(c.a.rotation_track_interpolate(c.tr[s + b], ph * c.len)), sk.get_bone_rest(i).origin)
 	return x.origin
 
+static var scene: PackedScene
 func setup(uniform: String, split := false) -> void:
-	var src: Node3D = load(SRC).instantiate(); add_child(src); skel = src.find_children("*", "Skeleton3D", true, false)[0]; var ap: AnimationPlayer = src.find_children("*", "AnimationPlayer", true, false)[0]
+	if scene == null: scene = load(SRC) # kept, so a later squad never waits for the disk
+	var src: Node3D = scene.instantiate(); add_child(src); skel = src.find_children("*", "Skeleton3D", true, false)[0]; var ap: AnimationPlayer = src.find_children("*", "AnimationPlayer", true, false)[0]
 	if clips.is_empty(): load_clips(skel, ap, transform_in_rig().basis)
 	ap.free()
 	for i in skel.get_bone_count(): id[skel.get_bone_name(i).trim_prefix(B)] = i

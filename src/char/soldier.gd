@@ -63,6 +63,7 @@ var from_hip := Vector3.ZERO
 var skip := 0
 var acc := 0.0
 var leash := Vector3.INF    # defend around this point
+var press := 0.0             # an assault closes in the longer a fight drags on
 var push_to := Vector3.INF  # assault objective when no contact
 var downed_t := 0.0
 var nade_cd := 6.0
@@ -109,7 +110,9 @@ func trace(from: Vector3, dir: Vector3) -> Dictionary: # nearest limb along the 
 	return best
 func hit(p: Vector3, dir: Vector3, dmg: float, by: Node = null) -> void: hit_part("Spine2", p, dir, dmg, by)
 func hit_part(part: String, pos: Vector3, dir: Vector3, dmg: float, by: Node) -> void:
-	if dead: if doll: doll.push(Ragdoll.body_for(part), dir * dmg * .7, pos); return
+	if dead:
+		if doll: doll.push(Ragdoll.body_for(part), dir * dmg * .7, pos)
+		return
 	if by is Soldier and by.team == team: dmg *= .15
 	if by is Player and team == 0: dmg *= .35
 	var k := 1.0; var leg := part.contains("Leg") or part.contains("Foot")
@@ -123,7 +126,8 @@ func hit_part(part: String, pos: Vector3, dir: Vector3, dmg: float, by: Node) ->
 		if team == 0 and state != DOWN: _go_down(dir, part)
 		elif team == 1: die(dir, part, dmg, by)
 		return
-	if leg: limp = minf(1, limp + .5); if (rig.speed > 3.2 or dmg > 26) and randf() < .55: knock(dir * 60 + Vector3(velocity.x, 0, velocity.z) * 14, part)
+	if leg:
+		limp = minf(1, limp + .5); if (rig.speed > 3.2 or dmg > 26) and randf() < .55: knock(dir * 60 + Vector3(velocity.x, 0, velocity.z) * 14, part)
 	elif part.contains("Arm") or part.contains("Hand"): arm = minf(1, arm + .45)
 	elif dmg > 24 and randf() < .22 * (1.3 - morale): knock(dir * 80, part)
 	_bark("hit", 1); think = minf(think, .15)
@@ -131,7 +135,9 @@ func team_of() -> int: return team
 func _splat(p: Vector3, dir: Vector3) -> void:
 	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + dir * 2.4 + Vector3(0, -1.2, 0), 1)); if h: FX.decal(h.position, h.normal, "blood", randf_range(.25, .55))
 func blast(p: Vector3, dir: Vector3, dmg: float, by: Node) -> void:
-	if dead: if doll: doll.push("chest", dir * dmg * 2.2); doll.push("pelvis", dir * dmg * 1.4); return
+	if dead:
+		if doll: doll.push("chest", dir * dmg * 2.2); doll.push("pelvis", dir * dmg * 1.4)
+		return
 	if dmg < 4: supp = minf(1.4, supp + .4); return
 	hit_part("Spine2", center(), dir.normalized(), dmg * (1.0 if team == 1 else .8), by); if alive() and dmg > 14 and doll == null: knock(dir * dmg * 2.4 + Vector3(0, 30, 0), "Spine2")
 func suppress(d: float) -> void: supp = minf(1.4, supp + .26 * (1.4 - d * .4)); settle *= .6; if supp > .8: think = minf(think, .2)
@@ -192,7 +198,9 @@ func _senses(dt: float) -> void:
 				if vis:
 					var k := clampf(1.35 - d / rng, .06, 1.3) * (1.0 if ang < 26 else .5) * (1.6 if state == FIGHT else 1.0)
 					var st: int = t.stance; k *= [1.0, .62, .26][st]; var v: float = t.velocity.length(); k *= .62 + minf(v, 6) * .14
-					if t is Player: if t.torch_on and W.sun < .8: k *= 2.2; if st > 0 and Game.world.surface_at(t.global_position) in ["grass", "forest"]: k *= .55
+					if team == 1 and state in [IDLE, PATROL]: k *= clampf(1.35 - d / 62.0, .07, 1.0) # a bored guard misses movement far away
+					if t is Player and t.torch_on and W.sun < .8: k *= 2.2
+					if t is Player and st > 0 and Game.world.surface_at(t.global_position) in ["grass", "forest"]: k *= .55
 					a = minf(1.3, a + k * dt * (3.6 if team == 1 else 5.0) * (1.25 / skill if team == 1 else 1.0)); if d < 6: a = 1.3
 		if not vis: a = maxf(0.0, a - dt * (.05 if state == FIGHT else .12))
 		aware[t] = a
@@ -225,7 +233,8 @@ func _think() -> void:
 		SEARCH: _search()
 		RETREAT: if goal == Vector3.INF or _at_goal(): state = FIGHT; morale = maxf(morale, .42)
 func _patrol() -> void:
-	stance = 0; if push_to != Vector3.INF: if global_position.distance_to(push_to) > 6 and (goal == Vector3.INF or _at_goal()): _go(push_to + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5)), 3.4); return
+	stance = 0; if push_to != Vector3.INF: if goal == Vector3.INF or _at_goal(): var far := global_position.distance_to(push_to) > 9; if far or wait <= 0: wait = randf_range(1.0, 3.0); var j := 5.0 if far else 16.0; _go(push_to + Vector3(randf_range(-j, j), 0, randf_range(-j, j)), 3.4 if far else 1.8)
+	if push_to != Vector3.INF: return
 	if route.is_empty(): return
 	if goal == Vector3.INF or _at_goal():
 		if wait > 0: return
@@ -241,6 +250,7 @@ func _fight() -> void:
 	var m: Dictionary = mem[target]; var age: float = _now() - m.t; var tp: Vector3 = m.pos; var d := global_position.distance_to(tp)
 	if morale < .22 and randf() < .7: state = RETREAT; _bark("lost", 1); var c := _find_cover(tp, 34, d + 12, 60); if c != Vector3.INF: _take(c, 5.0); return
 	if age > 5.5 and not see: state = SEARCH; set_meta("sweep", 0); _bark("lost", 0); return
+	if push_to != Vector3.INF and supp < .8 and morale > .35: press = minf(20.0, press + 1.0)
 	# one in three works round the side while the others keep heads down
 	var fl := 0; var near := 0
 	for o: Soldier in mates(): if o != self and o.alive() and o.state == FIGHT and o.global_position.distance_to(global_position) < 45: near += 1; if o.role == "flank": fl += 1
@@ -250,18 +260,20 @@ func _fight() -> void:
 	if kind == "rifle" and nade_cd <= 0 and nade_gate < _now() and age < 5 and d > 9 and d < 27 and (not see or target is Player) and randf() < .34 * (1.2 / skill): if _try_nade(tp): return
 	if cover != Vector3.INF and _at_goal():
 		if _exposed(tp): cover = Vector3.INF
-		elif randf() < (.80 if role != "flank" else .45) and d < 62: return
+		elif randf() < (.80 if role != "flank" else .45) - press * .02 and d < 62 - press: return
 	var want := 22.0 if role != "flank" else 12.0; if kind == "marksman": want = 65.0
+	else: want = maxf(9.0, want - press * .7)
 	if leash != Vector3.INF and global_position.distance_to(leash) > 26: want = d
 	var side := Vector3.INF; if role == "flank": var v := (global_position - tp).normalized(); var ang := 1.15 * (1.0 if get_instance_id() % 2 else -1.0); side = tp + v.rotated(Vector3.UP, ang) * 15.0
 	var c := _find_cover(tp, 20 if role != "flank" else 30, maxf(7, want - 14), want + 16, side)
-	if c != Vector3.INF: _take(c, 4.7 if supp < .9 else 5.3); if near and randf() < .3: _bark("adv" if role != "flank" else "supp", 0)
+	if c != Vector3.INF:
+		_take(c, 4.7 if supp < .9 else 5.3); if near and randf() < .3: _bark("adv" if role != "flank" else "supp", 0)
 	elif d > 30: _go(tp.lerp(global_position, .55), 4.2)
 	else: strafe = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * 1.6; stance = 1 if randf() < .7 else 0; cover = Vector3.INF; goal = Vector3.INF; peek = randf_range(1.5, 3)
 func _search() -> void:
 	var n: int = get_meta("sweep", 0); if target and mem.has(target) and _now() - mem[target].t < 2: state = FIGHT; return
 	if goal != Vector3.INF and not _at_goal(): return
-	if n > 4: state = PATROL if route.size() or push_to != Vector3.INF else IDLE; aware.clear(); mem.clear(); goal = Vector3.INF; stance = 0; return
+	if n > (4 if push_to == Vector3.INF else 1): state = PATROL if route.size() or push_to != Vector3.INF else IDLE; aware.clear(); mem.clear(); goal = Vector3.INF; stance = 0; return
 	set_meta("sweep", n + 1); var p := global_position; for t in mem: p = mem[t].pos; break
 	if n == 1: _bark("search", 0)
 	_go(p + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * (2.0 + n * 5.0), 2.3); stance = 0; cover = Vector3.INF
@@ -281,7 +293,8 @@ func _think_squad() -> void:
 		return
 	cover = Vector3.INF; _release(); if order == "attack": order = "follow"
 	if gap > (3.4 if order == "follow" else 1.6): var p := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, base); _go(p, 6.5 if gap > 9 or pl.sprinting and gap > 3.5 else (3.7 if gap > 5 else (pl.velocity.length() + .5 if pl.velocity.length() > 1 else 2.2))); stance = 0 if gap > 7 else mini(pl.stance, 1)
-	elif _at_goal() or goal == Vector3.INF: stance = mini(pl.stance, 1); if randf() < .3: look = (f + r * (.8 if slot == 1 else -.9) * randf_range(.2, 1.6) - f * randf_range(0, 1.4)).normalized()
+	elif _at_goal() or goal == Vector3.INF:
+		stance = mini(pl.stance, 1); if randf() < .3: look = (f + r * (.8 if slot == 1 else -.9) * randf_range(.2, 1.6) - f * randf_range(0, 1.4)).normalized()
 	elif pl.velocity.length() < .3 and gap < 1.4: goal = Vector3.INF; path.clear()
 
 # ------------------------------------------------------------------ cover
@@ -343,11 +356,13 @@ func _physics_process(dt: float) -> void:
 func _travel(dt: float) -> void:
 	var wish := Vector3.ZERO; var moving := goal != Vector3.INF and pi < path.size()
 	if moving:
-		var p: Vector3 = path[pi]; var to: Vector3 = p - global_position; to.y = 0; if to.length() < (.5 if pi < path.size() - 1 else .28): pi += 1; if pi >= path.size(): _arrive(); return
+		var p: Vector3 = path[pi]; var to: Vector3 = p - global_position; to.y = 0; if to.length() < (.34 if pi < path.size() - 1 else .28): pi += 1; if pi >= path.size(): _arrive(); return
 		wish = to.normalized() * gait * (1.0 - limp * .4) * (.55 if stance == 1 else 1.0); if pi == path.size() - 1: wish *= clampf(to.length() / 1.1, .35, 1)
 		var got := Vector3(global_position.x - last_pos.x, 0, global_position.z - last_pos.z).length(); stuck = stuck + dt if got < gait * dt * .25 else maxf(0, stuck - dt * 2)
 		if stuck > .45: _unstick()
-	elif strafe != Vector3.ZERO and state == FIGHT: wish = strafe; if randf() < dt * .6: strafe = Vector3.ZERO
+		elif gait > 0 and Engine.get_physics_frames() % 9 == get_instance_id() % 9: _door_ahead(to)
+	elif strafe != Vector3.ZERO and state == FIGHT:
+		wish = strafe; if randf() < dt * .6: strafe = Vector3.ZERO
 	elif cover != Vector3.INF and cover_high and target: # slide out from a tall corner to fire, back in to hide
 		var rt := (mem[target].pos - cover as Vector3).normalized().cross(Vector3.UP) if mem.has(target) else Vector3.ZERO; var spot := cover + rt * peek_side * (.72 if peek > 0 else 0.0); var to := spot - global_position; to.y = 0; if to.length() > .08: wish = to.normalized() * minf(to.length() * 4.5, 1.9)
 	last_pos = global_position
@@ -362,6 +377,11 @@ func _arrive() -> void:
 	velocity.x *= .3; velocity.z *= .3; path.clear(); pi = 0
 	if cover == Vector3.INF: goal = Vector3.INF
 	else: stance = 1 if not cover_high else 0; hide_t = randf_range(.2, .9)
+func _door_ahead(to: Vector3) -> void: # open a closed door before walking into it
+	for d: Door in get_tree().get_nodes_in_group("doors"):
+		if d.open or d.locked: continue
+		var v := d.center() - global_position; if absf(v.y - 1.0) > 1.2: continue
+		v.y = 0; if v.length() < 1.35 and v.normalized().dot(to.normalized()) > .55: d.use(global_position, state == FIGHT); return
 func _unstick() -> void:
 	stuck = 0
 	for d: Door in get_tree().get_nodes_in_group("doors"): if not d.open and d.center().distance_to(global_position + Vector3(0, 1, 0)) < 1.7: d.use(global_position, state == FIGHT); return
@@ -380,12 +400,13 @@ func _combat(dt: float) -> void:
 		var to := (tp - o).normalized(); var r := to.cross(Vector3.UP).normalized(); want = (to + r * aim_err.x + Vector3.UP * aim_err.y).normalized()
 		# hide, then lean or stand to shoot; heavy fire keeps heads down
 		if cover != Vector3.INF and _at_goal():
-			if peek > 0: peek -= dt; stance = 0; if peek <= 0 or supp > .95: peek = 0; hide_t = randf_range(.7, 2.0) * (1.0 + supp); stance = 0 if cover_high else 1
+			if peek > 0:
+				peek -= dt; stance = 0; if peek <= 0 or supp > .95: peek = 0; hide_t = randf_range(.7, 2.0) * (1.0 + supp); stance = 0 if cover_high else 1
 			else: hide_t -= dt * (1.0 if supp < .9 else .35); stance = 0 if cover_high else 1; if hide_t <= 0 and reload_t <= 0: peek = randf_range(1.6, 3.4); pause = randf_range(.15, .4)
 		elif not cover != Vector3.INF: peek = maxf(peek, .5)
 		var can := (peek > 0 or cover == Vector3.INF or not _at_goal()) and moving < 3.6 and reload_t <= 0 and rig.ready_ > .8 and throw_t <= 0; pause -= dt; var fresh: bool = see or _now() - mem[target].t < 2.6
 		if mag <= 0 and reload_t <= 0: reload_t = 2.7 if kind != "rpg" else 6.0; _bark("reload", 1); Sfx.at("mag_out", global_position, -8, 1, 30); peek = 0
-		if can and fresh and pause <= 0 and cool <= 0 and look.angle_to(to) < .09: _shoot(o, to, d)
+		if can and fresh and pause <= 0 and cool <= 0 and (team == 1 or Game.mission == null or Game.mission.hot > 0 or d < 16) and look.angle_to(to) < .09: _shoot(o, to, d)
 	elif moving > .4: want = Vector3(velocity.x, 0, velocity.z).normalized()
 	elif state in [ALERT, SEARCH] or team == 0: want = look if absf(look.y) < .6 else facing
 	if fighting and moving > 4.4 and not see: want = Vector3(velocity.x, 0, velocity.z).normalized()

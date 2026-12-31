@@ -277,7 +277,8 @@ func act_done(a: String) -> void:
 		"lower": gun = next; view.select(gun); view.bolt_hold = ammo[gun][0] == 0; view.start("raise", .22)
 		"bandage": bandages -= 1; bleed = 0; hp = minf(100, hp + 55); leg_hurt *= .35; arm_hurt *= .35; Sfx.ui("cloth", -8)
 func _fire(d: Dictionary) -> void:
-	var am: Array = ammo[gun]; am[0] -= 1; shots += 1; cool = 60.0 / d.rpm; var mvs := Vector3(velocity.x, 0, velocity.z).length()
+	var am: Array = ammo[gun]; am[0] -= 1; shots += 1; if Game.mission: Game.mission.hot = 40.0
+	cool = 60.0 / d.rpm; var mvs := Vector3(velocity.x, 0, velocity.z).length()
 	var sp: float = lerpf(d.hip, d.spread, view.aim) * (1.0 + mvs * .16 + supp * .5) * (1.0 - .25 * minf(crouch_k, 1.5)); var a := randf() * TAU; var r := sqrt(randf()) * sp
 	var X := cam.global_basis; var dir := -X.z
 	if view.aim > .85: dir = -view.gun.global_basis.z # the round goes where the dot points

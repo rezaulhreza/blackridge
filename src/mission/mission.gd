@@ -34,6 +34,7 @@ var hit_t := 0.0
 var hit_kill := false
 var ring := ""
 var calm := 0.0
+var hot := 0.0 # the squad holds its fire until the player or the enemy starts
 var skirmish_best := 0
 
 static func launch(n: int, from_cp := 0) -> Mission: var m := Mission.new(); m.id = n; m.cp = from_cp; return m
@@ -62,11 +63,11 @@ func place(p: Vector2, yaw: float, o := .1) -> void: # player and squad
 	for i in 2: var q := p + f * 1.2 + r * (2.2 if i == 0 else -2.4); var s := Soldier.spawn(snap(world.gp(q)), 0, "rifle", pl.yaw, ["Voss", "Dekker"][i]); s.slot = i + 1; team.append(s); s.killed.connect(_lost)
 func snap(p: Vector3) -> Vector3: var n := NavigationServer3D.map_get_closest_point(pl.get_world_3d().navigation_map, p); return n if n.distance_to(p) < 9 else p
 func enemy(p: Vector2, o := {}) -> Soldier:
-	var s := Soldier.spawn(snap(world.gp(p, o.get("y", 0.0))), 1, o.get("kind", "rifle"), deg_to_rad(o.get("yaw", randf() * 360.0))); s.killed.connect(_dead)
+	var T0 := Time.get_ticks_usec(); var s := Soldier.spawn(snap(world.gp(p, o.get("y", 0.0))), 1, o.get("kind", "rifle"), deg_to_rad(o.get("yaw", randf() * 360.0))); s.killed.connect(_dead)
 	for q in o.get("route", []): s.route.append(snap(world.gp(q)))
 	if o.has("push"): s.push_to = snap(world.gp(o.push)); s.state = Soldier.PATROL
 	if o.has("leash"): s.leash = world.gp(o.leash)
-	foes.append(s); return s
+	foes.append(s); print("QA T spawn ", (Time.get_ticks_usec() - T0) / 1000.0); return s
 func left() -> int:
 	var n := 0
 	for s in foes: if is_instance_valid(s) and not s.dead: n += 1
@@ -82,6 +83,7 @@ func _physics_process(dt: float) -> void:
 	if over: return
 	clock += dt; hit_t = maxf(0, hit_t - dt); _task(dt); var fight := false
 	for s in foes: if is_instance_valid(s) and not s.dead and s.state == Soldier.FIGHT and s.see: fight = true; break
+	hot = 40.0 if fight else maxf(0, hot - dt)
 	calm = 0.0 if fight else calm + dt; Sfx.set_mood("action" if calm < 9 and clock > 3 else "tense")
 	if fmod(clock, 2.0) < dt: _tidy()
 func _tidy() -> void: # old bodies out of sight are removed first
@@ -111,7 +113,7 @@ func _dead(s: Soldier, by: Node) -> void: bodies.append(s); if by == pl: kills +
 func player_hit(_s: Soldier, kill: bool, head: bool) -> void: hit_t = .22 if kill else .13; hit_kill = kill; Sfx.ui("ui_hit" if Sfx.lib.has("ui_hit") else "switch", -22 if not kill else -16, 2.2 if not kill else 1.6); if kill and head: heads += 1
 func player_reloading() -> void: for s in team: if s.alive() and s.target: s._bark("supp", 1); return
 func command(c: String, p: Vector3) -> void:
-	var r := Vector3(cos(pl.yaw), 0, -sin(pl.yaw)); var i := 0
+	var r := Vector3(cos(pl.yaw), 0, -sin(pl.yaw)); var i := 0; if c == "cmd_attack": hot = 40.0
 	for s in team:
 		if not s.alive() or s.call_sign.begins_with("Sable"): continue
 		s.order = {"cmd_move": "move", "cmd_follow": "follow", "cmd_hold": "hold", "cmd_attack": "attack"}[c]; s.order_pos = snap(p + r * (1.6 if s.slot == 1 else -1.6)) if c in ["cmd_move", "cmd_attack"] else s.global_position; s.think = .05 + i * .25; s.cover = Vector3.INF
@@ -145,7 +147,6 @@ func _m1() -> void:
 		enemy(Vector2(-66, 71), {yaw = 160.0}); enemy(Vector2(-109, 76), {yaw = 120.0}); enemy(Vector2(-100, 26), {yaw = 40.0}); if Game.cfg.difficulty > 0: enemy(Vector2(-46, 52), {route = [Vector2(-46, 52), Vector2(-50, 36)]})
 		var sb := _sable(C); await until(near(Vector2(-92, 62), 34)); Sfx.speak("m1_village"); await until(func(): return near(Vector2(-96, 58), 16).call() or left() < 4); obj("Reach the brick house", mark(C, 1.6)); await until(func(): return _sees(sb[0]) or _sees(sb[1]))
 		for s in sb: s.passive = false
-		
 		Sfx.speak("m1_found", "Sable"); checkpoint(2); await wait(5)
 	elif cp == 2: _sable(C); place(Vector2(-88, 33), 100, .3)
 	if cp == 2:
