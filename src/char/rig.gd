@@ -25,6 +25,8 @@ var lean := 0.0
 var ground := Callable()    # (x, z) -> height, optional
 var left_free := 0.0        # 1 takes the left hand off the weapon
 var left_to := Transform3D()
+var right_free := 0.0
+var right_to := Transform3D()
 var recoil := 0.0
 var kick := Vector3.ZERO    # spring rotation from impacts, world axis * angle
 var kick_v := Vector3.ZERO
@@ -154,6 +156,7 @@ func hands() -> void: # both hands onto the weapon grips, forearms take half of 
 	var g := gun.global_transform; var c := bw("Spine2"); var up := c.basis.y
 	for s in ["Right", "Left"]:
 		var h: Transform3D = g * (hold[s] as Transform3D); if s == "Left" and left_free > 0: h = h.interpolate_with(left_to, smoothstep(0, 1, left_free))
+		if s == "Right" and right_free > 0: h = h.interpolate_with(right_to, smoothstep(0, 1, right_free))
 		var sh := bw(s + "Arm").origin; var sd := 1.0 if s == "Right" else -1.0; var rt := global_basis.x
 		if s == "Left" and left_free < .01: # slide back along the fore-end when the arm is too short
 			var rch := .462; var gz := g.basis.z.normalized(); var k := 0

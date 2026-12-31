@@ -26,6 +26,8 @@ var flash_t := 0.0
 var light: OmniLight3D
 var torch: SpotLight3D
 var nade: Node3D
+var roll: MeshInstance3D
+var wrap: MeshInstance3D
 var act := ""
 var act_t := 0.0
 var act_len := 1.0
@@ -51,7 +53,11 @@ func setup(p: Player) -> void:
 	torch = SpotLight3D.new(); torch.light_color = Color(.93, .96, 1); torch.light_energy = 5; torch.spot_range = 34; torch.spot_angle = 21; torch.spot_attenuation = .8; torch.spot_angle_attenuation = .7; torch.shadow_enabled = true; torch.shadow_bias = .05; torch.light_volumetric_fog_energy = 1.4; torch.visible = false; torch.light_cull_mask = 1; add_child(torch)
 	nade = Grenade.model(); add_child(nade); nade.visible = false; for m in nade.find_children("*", "MeshInstance3D", true, false): m.layers = 2
 	var fill := OmniLight3D.new(); fill.light_cull_mask = 2; fill.light_energy = .32; fill.omni_range = 1.6; fill.light_color = Color(.86, .92, 1.0); fill.light_specular = .4; fill.light_volumetric_fog_energy = 0; pl.cam.add_child(fill); fill.position = Vector3(-.25, .30, .05) # keeps hands and weapon readable in dark rooms
+	roll = _gauze(.021, .052); wrap = _gauze(.047, .085)
 	select("rifle")
+func _gauze(r: float, h: float) -> MeshInstance3D:
+	var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r * 1.04; c.height = h; c.radial_segments = 20; var mt := StandardMaterial3D.new(); mt.albedo_color = Color(.66, .62, .53); mt.roughness = 1.0; var n := FastNoiseLite.new(); n.frequency = .09; var t := NoiseTexture2D.new(); t.width = 128; t.height = 128; t.seamless = true; t.as_normal_map = true; t.noise = n; mt.normal_enabled = true; mt.normal_texture = t; mt.normal_scale = .7; mt.uv1_scale = Vector3(3, 1, 1)
+	c.material = mt; var m := MeshInstance3D.new(); m.mesh = c; m.layers = 2; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); return m
 
 func select(k: String) -> void:
 	if gun: gun.visible = false
@@ -101,7 +107,7 @@ func tick(dt: float) -> void:
 		"reload": var r := _reload(left, D); pos += r[0] * (1.0 - ea * .4); rot += r[1]
 		"melee": var k := hump(act_t, 0, .22, .30, .85); var w := hump(act_t, 0, .14, .16, .30); pos += Vector3(-.06, .05, -.24) * k + Vector3(.02, -.02, .12) * w; rot += Vector3(.25, 1.15, .75) * k; if cue(.02, "melee", -4): pass
 		"throw": var k := hump(act_t, 0, .2, .75, 1.0); pos += Vector3(.05, -.07, .03) * k; rot += Vector3(.18, -.28, -.42) * k
-		"bandage": var k := hump(act_t, 0, .12, .88, 1.0); pos += Vector3(.08, -.13, .02) * k; rot += Vector3(-.25, -.35, -.55) * k
+		"bandage": var k := hump(act_t, 0, .12, .88, 1.0); pos += Vector3(.10, -.34, .05) * k; rot += Vector3(-.35, -.35, -.45) * k
 		"check": var k := hump(act_t, 0, .2, .75, 1.0); pos += Vector3(-.03, .03, .05) * k; rot += Vector3(.2, .5, .75) * k
 	var X := ct * Transform3D(Basis.from_euler(rot), pos); gun.global_transform = X; gun.scale = Vector3.ONE
 	# moving parts
@@ -109,11 +115,16 @@ func tick(dt: float) -> void:
 		var m: MeshInstance3D = gun.get_node_or_null(n[0]); if m: m.transform = m.get_meta("home"); m.position += n[1] * bolt
 	var tr: MeshInstance3D = gun.get_node_or_null("trigger"); if tr: tr.transform = tr.get_meta("home"); tr.position.z += trig * .004
 	# hands
-	var L: Transform3D = X * (rig.hold.Left as Transform3D); rig.left_free = 0.0; nade.visible = false
+	var L: Transform3D = X * (rig.hold.Left as Transform3D); rig.left_free = 0.0; rig.right_free = 0.0; nade.visible = false; roll.visible = false; wrap.visible = false
 	match act:
 		"reload": rig.left_free = 1.0; rig.left_to = key(left, act_t)
 		"throw": var th := Guns.grip(false, Vector3.ZERO, .3, .9, .5, .05, .10); var rel: Array = [[0.0, L], [.24, ct * Transform3D(th.basis, Vector3(-.20, -.20, -.30))], [.50, ct * Transform3D(Basis(Vector3.RIGHT, .7) * th.basis, Vector3(-.30, .06, -.10))], [.62, ct * Transform3D(Basis(Vector3.RIGHT, -.6) * th.basis, Vector3(-.12, .02, -.52))], [.78, ct * Transform3D(th.basis, Vector3(-.22, -.34, -.34))], [1.0, L]]; rig.left_free = 1.0; rig.left_to = key(rel, act_t); nade.visible = act_t > .06 and act_t < .60; nade.global_transform = Transform3D(rig.left_to.basis, rig.left_to.origin + rig.left_to.basis.y * .10 - rig.left_to.basis.x * .045)
-		"bandage": var wr := X * (rig.hold.Right as Transform3D); var a := act_t * 26.0; var on := hump(act_t, .06, .16, .84, .95); var tg := Transform3D(wr.basis * Basis(Vector3.UP, 0) * Basis(Vector3(0, 0, 1), PI * .5), wr.origin - wr.basis.y * .10 + ct.basis * Vector3(-.10 + sin(a) * .035, .06 + cos(a) * .04, -.02)); rig.left_free = 1.0; rig.left_to = L.interpolate_with(tg, on)
+		"bandage": # the left forearm comes up, the right hand winds the dressing round it
+			var on := hump(act_t, 0, .16, .86, 1.0); var a := act_t * 24.0; var ly := Vector3(.80, .30, -.52).normalized(); var lx := Vector3(0, .35, -.9); lx = (lx - ly * lx.dot(ly)).normalized(); var lh := Vector3(.03, -.115, -.40)
+			var u := ly.cross(Vector3.UP).normalized(); var v := u.cross(ly).normalized(); var m := lh - ly * .13; var o := u * cos(a) + v * sin(a)
+			var ry := Vector3(-.72, .12, -.68).normalized(); var rx := Vector3(.5, .75, 0); rx = (rx - ry * rx.dot(ry)).normalized()
+			rig.left_free = on; rig.left_to = ct * Transform3D(Basis(lx, ly, lx.cross(ly)), lh); rig.right_free = on; rig.right_to = ct * Transform3D(Basis(rx, ry, rx.cross(ry)), m + o * .045 - ry * .125 + rx * .035 + Vector3(.02, .01, 0))
+			roll.visible = act_t > .10 and act_t < .90; roll.global_transform = ct * Transform3D(Basis(u, ly, u.cross(ly)), m + o * .062); wrap.visible = act_t > .14; wrap.global_transform = ct * Transform3D(Basis(u, ly, u.cross(ly)).scaled_local(Vector3(1, clampf((act_t - .14) / .5, .15, 1), 1)), m)
 	if pl.vault_k > .02 and act == "": rig.left_free = pl.vault_k; rig.left_to = Transform3D(Basis(ct.basis.get_rotation_quaternion()) * Basis(Vector3(0, 1, 0), Vector3(-.25, 0, -.97), Vector3(-.97, 0, .25)), pl.ledge)
 	if mg: mg.transform = mg.get_meta("home"); if act == "reload": _mag(mg, X)
 	_arms(ct)
@@ -121,8 +132,8 @@ func tick(dt: float) -> void:
 	torch.global_transform = Transform3D(X.basis if act == "" and pull < .3 and spr < .3 else ct.basis.slerp(X.basis, .35), mz)
 
 func _arms(ct: Transform3D) -> void: # shoulders follow the camera, the rest is IK
-	rig.global_transform = Transform3D(ct.basis, ct * Vector3(0, -1.62, .10)); rig.begin(); var k := aim * .04
-	for s in [["Left", -.165, -.215 - k * .4, -.015 - k * 2.0], ["Right", .19, -.215 - k * .3, .06]]: var x := rig.bw(s[0] + "Arm"); rig.setw(s[0] + "Arm", Transform3D(x.basis, ct * Vector3(s[1], s[2], s[3])))
+	rig.global_transform = Transform3D(ct.basis, ct * Vector3(0, -1.62, .10)); rig.begin(); var k := aim * .04; var low := (.05 + aim * .19) if kind == "pistol" else 0.0
+	for s in [["Left", -.165, -.215 - k * .4, -.015 - k * 2.0], ["Right", .19, -.215 - k * .3, .06]]: var x := rig.bw(s[0] + "Arm"); rig.setw(s[0] + "Arm", Transform3D(x.basis, ct * Vector3(s[1] * (1.0 + low), s[2] - low, s[3])))
 	rig.hands()
 
 func _reload(left: Array, _d: Dictionary) -> Array:
