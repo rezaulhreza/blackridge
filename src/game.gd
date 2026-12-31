@@ -93,3 +93,11 @@ func apply() -> void:
 		for n: MultiMeshInstance3D in get_tree().get_nodes_in_group("veg"): var l: int = n.get_meta("veg"); n.visibility_range_begin = [0.0, 52.0, 118.0][l] * minf(k, 1.3); n.visibility_range_end = [52.0, 118.0, 0.0][l] * minf(k, 1.3)
 	for b in [["Master", "vol_master"], ["Music", "vol_music"], ["World", "vol_sfx"], ["Voice", "vol_voice"]]:
 		var i := AudioServer.get_bus_index(b[0]); if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(cfg[b[1]], .0001)))
+
+func photo(path: String) -> void: # dev: also works while another window covers this one, when macOS stops the normal drawing
+	if DisplayServer.get_name() == "headless": return
+	if DisplayServer.window_can_draw():
+		await get_tree().process_frame; await get_tree().process_frame
+	else:
+		for i in 10: RenderingServer.force_draw(false, .016)
+	get_viewport().get_texture().get_image().save_png(path)

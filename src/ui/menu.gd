@@ -40,7 +40,7 @@ func show_screen(n: String, push := true) -> void:
 			_btn("Campaign", func(): show_screen("missions")); _btn("Skirmish", func(): picked.emit("mission", 4)); _btn("Settings", func(): show_screen("settings")); _btn("Controls", func(): show_screen("controls")); _btn("Quit", func(): get_tree().quit()); note.text = "%s select" % ("✕" if Game.pad else "Enter")
 		"missions":
 			t = "CAMPAIGN"
-			for i in [1, 2, 3]: var open: bool = i <= Game.cfg.unlocked; var b := _btn("%d   %s" % [i, Mission.INFO[i][0].capitalize()], func(): picked.emit("mission", i)); b.disabled = not open; b.focus_mode = FOCUS_ALL; b.focus_entered.connect(func(): note.text = Mission.INFO[i][1] if open else "Finish the previous mission to open this one."); b.mouse_entered.connect(b.grab_focus)
+			for i in [1, 2, 3]: var open: bool = i <= Game.cfg.unlocked; var b := _btn("%d   %s" % [i, Mission.INFO[i][0].capitalize()], func(): picked.emit("mission", i)); b.disabled = not open; b.focus_mode = FOCUS_ALL; b.focus_entered.connect(func(): note.text = Mission.INFO[i][1] if open else "Finish the previous mission to open this one.")
 			_btn("Back", back)
 		"pause": t = "PAUSED"; _btn("Resume", func(): picked.emit("resume", 0)); _btn("Restart from checkpoint", func(): picked.emit("retry", 0)); _btn("Settings", func(): show_screen("settings")); _btn("Controls", func(): show_screen("controls")); _btn("Leave mission", func(): picked.emit("menu", 0))
 		"end":
@@ -56,13 +56,17 @@ func show_screen(n: String, push := true) -> void:
 			_btn("Back", back); note.text = "%s back" % ("○" if Game.pad else "Esc")
 		"controls": t = "CONTROLS"; _binds()
 	var h := Label.new(); h.text = t; h.add_theme_font_override("font", f_b); h.add_theme_font_size_override("font_size", px(118 if n == "main" else 76)); h.modulate = INK; h.name = "title"; for c in get_children(): if c.has_meta("title"): c.queue_free()
-	h.set_meta("title", 1); add_child(h); h.position = Vector2(px(106), px(238 if n == "main" else (92 if wide else (230 if n != "end" else 200)))); _focus_first.call_deferred()
+	h.set_meta("title", 1); add_child(h); h.position = Vector2(px(106), px(238 if n == "main" else (92 if wide else (230 if n != "end" else 200)))); _wrap.call_deferred(); _focus_first.call_deferred()
+func _wrap() -> void: # down from the last entry goes to the first
+	var f := box.get_children().filter(func(c: Control): return c.focus_mode == FOCUS_ALL)
+	if f.size() > 1: f[-1].focus_neighbor_bottom = f[-1].get_path_to(f[0]); f[0].focus_neighbor_top = f[0].get_path_to(f[-1])
 func _focus_index() -> int: var f := get_viewport().gui_get_focus_owner(); return f.get_index() if f and f.get_parent() == box else 0
 func _focus_first(i := -1) -> void:
 	if i >= 0 and i < box.get_child_count() and box.get_child(i).focus_mode == FOCUS_ALL: box.get_child(i).grab_focus(); return
 	for c: Control in box.get_children(): if c.focus_mode == FOCUS_ALL: c.grab_focus(); return
 func back() -> void:
-	if stack.is_empty(): if cur == "pause": picked.emit("resume", 0)
+	if stack.is_empty():
+		if cur == "pause": picked.emit("resume", 0)
 	else: var q: Array = stack.pop_back(); show_screen(q[0], false); _focus_first.call_deferred(q[1])
 	Sfx.ui("ui_back", -10)
 func close() -> void: visible = false; stack.clear(); cur = ""
