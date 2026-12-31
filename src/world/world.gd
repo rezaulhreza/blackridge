@@ -242,7 +242,12 @@ func wreck(n: String, p: Vector2, rot: float, tilt := 0.0, hull := 2.4) -> void:
 ## Rooms are filled along their walls so walkways stay open.
 func furnish(q: Dictionary, sd: int) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = sd * 7; var root: Node3D = q.root; var hx: float = q.w * .5 - .25; var hz: float = q.d * .5 - .25
-	var P := func(n: String, x: float, z: float, rot: float, kind: String, m: float, hp: float, y := 0.0): prop(n, root.transform * Vector3(x, y + .03, z), root.rotation.y + rot, kind, m, hp)
+	var P := func(n: String, x: float, z: float, rot: float, kind: String, m: float, hp: float, y := 0.0):
+		for o in [0.0, 1.3, -1.3, 2.2, -2.2, 99.0]: # slide along the wall until every doorway stays clear
+			if o > 50: return
+			var c := Vector2(x + o, z); if absf(c.x) > hx - .3 and o != 0.0 or (o != 0.0 and signf(c.x - q.part) != signf(x - q.part)): continue
+			if q.doors.all(func(d: Vector3) -> bool: return absf(d.y - y) > 1.0 or c.distance_to(Vector2(d.x, d.z)) > (1.75 if m > 20 else 1.15)): x += o; break
+		prop(n, root.transform * Vector3(x, y + .03, z), root.rotation.y + rot, kind, m, hp)
 	for f in q.floors:
 		var y: float = f * q.fh
 		var x0: float = q.part + .1; var right := hx - x0

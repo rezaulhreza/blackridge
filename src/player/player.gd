@@ -34,6 +34,7 @@ var bandages := 3
 var last_hit := 0.0
 var dead := false
 var frozen := false
+var use_was := false
 var vault_k := 0.0
 var vaulting := false
 var ledge := Vector3.ZERO
@@ -85,7 +86,7 @@ func hit_key(a: String) -> bool: return down(a) and not prev.get(a, false)
 func up_key(a: String) -> bool: return not down(a) and prev.get(a, false)
 const KEYS := ["sprint", "melee", "aim", "fire", "equipment", "throw", "jump", "crouch", "reload", "switch", "use", "prone", "cmd_move", "cmd_follow", "cmd_hold", "cmd_attack", "firemode"]
 func _input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not dead and not frozen and fake == null:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not dead and (not frozen or has_meta("seat")) and fake == null:
 		var k: float = .0021 * Game.cfg.sens_mouse * (cam.fov / 74.0); _look(e.relative * k)
 func _look(d: Vector2) -> void:
 	yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y * (-1.0 if Game.cfg.invert_y else 1.0), -1.45 if stance < 2 else -.5, 1.4 if stance < 2 else .6); view.look(d * 14.0)
@@ -112,7 +113,7 @@ func _assist() -> Dictionary: # friction near a visible target, plus a light fol
 func _physics_process(dt: float) -> void:
 	t += dt
 	if dead: _dead(dt); return
-	if has_meta("seat"): global_position = (get_meta("seat") as Node3D).global_transform * Vector3(1.05, .55, -.6); return
+	if has_meta("seat"): _ride(dt); return
 	var s := _stick(); if frozen: s = Vector2.ZERO
 	_stance(dt); _stam(dt, s)
 	if vaulting: _vault(dt)
@@ -124,8 +125,14 @@ func _stick() -> Vector2:
 	if fake != null: return Vector2(fake.get("right", 0.0) - fake.get("left", 0.0), fake.get("back", 0.0) - fake.get("fwd", 0.0)).limit_length(1)
 	return Game.stick_move()
 
+func _ride(_dt: float) -> void: # kneeling in the open left door, free to look round
+	var h: Heli = get_meta("seat"); var base := h.yaw + PI * .5; velocity = Vector3.ZERO; global_position = h.global_transform * Vector3(-.52, .28, -1.52)
+	if body.visible: yaw = base; pitch = -.16
+	else: yaw = base + clampf(angle_difference(base, yaw + h.yaw - seat_yaw), -1.0, 1.0)
+	seat_yaw = h.yaw; body.visible = false
+var seat_yaw := 0.0
 func _process(dt: float) -> void:
-	if not dead and not frozen: _pad_look(dt)
+	if not dead and (not frozen or has_meta("seat")): _pad_look(dt)
 	_camera(dt); if not dead: view.tick(dt); _body(dt)
 	RenderingServer.global_shader_parameter_set("player_pos", global_position)
 
@@ -205,7 +212,8 @@ func _move(dt: float, s: Vector2) -> void:
 func _step_up(v: Vector3, dt: float) -> void: # thresholds and stairs up to 38 cm
 	var m := Vector3(v.x, 0, v.z).normalized() * maxf(.12, Vector3(v.x, 0, v.z).length() * dt); var up := Vector3(0, .38, 0); var x := global_transform
 	if test_move(x, up): return
-	x.origin += up; if test_move(x, m): return
+	x.origin += up; var w := KinematicCollision3D.new()
+	if test_move(x, m, w): m = m.slide(Vector3(w.get_normal().x, 0, w.get_normal().z).normalized()); if m.length() < .04 or test_move(x, m): return # beside a wall, step along it
 	x.origin += m; var c := KinematicCollision3D.new()
 	if test_move(x, -up * 1.05, c) and c.get_normal().y > .7: var d := c.get_travel().y; if .38 + d > .02: global_position = x.origin + Vector3(0, d + .005, 0); velocity.x = v.x; velocity.z = v.z; dip += (.38 + d) * .8
 
@@ -250,8 +258,9 @@ func _weapon(dt: float) -> void:
 	aiming = (tap.get("aim", false) if Game.cfg.toggle_aim and fake == null else down("aim")) and not sprinting and not vaulting; if sprinting: tap.aim = false
 	trigger = down("fire"); var free := view.act in ["", "raise"] and not vaulting; _focus()
 	if hit_key("firemode") and gun == "rifle": auto = not auto; Sfx.ui("switch", -8)
-	var tapped: bool = up_key("reload") and hold_t.get("reload", 0.0) < .30; var used: bool = hit_key("use")
-	if down("reload") and hold_t.get("reload", 0.0) < .30 and hold_t.get("reload", 0.0) + dt >= .30: used = true
+	var tapped: bool = up_key("reload") and hold_t.get("reload", 0.0) < .30; var held: bool = down("use") or (down("reload") and hold_t.get("reload", 0.0) + dt >= .30)
+	var again: bool = target is UsePoint and target.secs > 0 and Game.mission and Game.mission.task.is_empty() # a hold also counts when it began before the prompt
+	var used := held and (again or not use_was); use_was = held and (target != null or use_was)
 	if used and target and is_instance_valid(target): _use(target)
 	elif tapped and free: reload()
 	if hit_key("switch") and free: next = "pistol" if gun == "rifle" else "rifle"; view.start("lower", .24); Sfx.ui("switch", -10)
@@ -357,6 +366,6 @@ var _sm := Vector3.INF
 func _smooth(dt: float) -> Vector3: # stairs and physics steps are eased out of the eye height
 	var p := get_global_transform_interpolated().origin if is_physics_interpolated_and_enabled() else global_position
 	if _sm == Vector3.INF or _sm.distance_to(p) > 2: _sm = p
-	_sm.x = p.x; _sm.z = p.z; _sm.y = lerpf(_sm.y, p.y, 1 - exp(-dt * 20)); return _sm
+	_sm.x = p.x; _sm.z = p.z; _sm.y = lerpf(_sm.y, p.y, 1 - exp(-dt * 20)) if not has_meta("seat") else p.y; return _sm
 func _body(dt: float) -> void:
 	var f := Vector3(-sin(yaw), 0, -cos(yaw)); body.global_position = _sm - f * (.37 + .05 * minf(crouch_k, 1) + clampf(-pitch, 0, 1.2) * .06) + Vector3(cos(yaw), 0, -sin(yaw)) * lean * .12; body.global_rotation = Vector3(0, yaw, 0); body.vel = velocity if is_on_floor() else Vector3.ZERO; body.aim = Vector3(f.x, clampf(sin(pitch), 0.0, .5) * .6, f.z); body.stance = stance; body.ready_ = 1.0 - view.spr; body.sprint = view.spr; body.lean = lean; body.update(dt); body.meshes.torso.visible = crouch_k < 1.35

@@ -66,6 +66,7 @@ func house(c: Dictionary) -> Node3D:
 	var doorx: float = c.get("door", .5); var stair := fl > 1; var px: float = W * c.get("part", .5) - hx
 	var nd := int(W / 3.1); var dc := hx - W * (clampi(int((1.0 - doorx) * nd), 0, nd - 1) + .5) / nd # keep the partition clear of the front door
 	if absf(px - dc) < 1.0: px = dc + (1.3 if px >= dc else -1.3)
+	var doors: Array[Vector3] = []
 	for f in fl:
 		var y0 := f * FH
 		for s in 4:
@@ -83,7 +84,7 @@ func house(c: Dictionary) -> Node3D:
 					window(root, k, at(a, b, q[0], y0 + .92), 1.15, 1.32, q[1])
 					if q[1] < 2 and not lit: lit = true; w.window_light(root, at(a, b, q[0], y0 + .92))
 				else:
-					var x := at(a, b, q[0], 0); k.collide = false
+					var x := at(a, b, q[0], 0); k.collide = false; doors.append(x.origin)
 					for e in [-1, 1]: k.box("paint_wood", x * Transform3D(Basis(), Vector3(e * .57, 1.06, 0)), Vector3(.06, 2.12, T + .05), .006)
 					k.box("paint_wood", x * Transform3D(Basis(), Vector3(0, 2.10, 0)), Vector3(1.20, .05, T + .05), .006); k.collide = true
 					k.box("concrete", x * Transform3D(Basis(), Vector3(0, -.10, T * .5 + .34)), Vector3(1.5, .20, .66), .015); k.box("concrete", x * Transform3D(Basis(), Vector3(0, -.36, T * .5 + .62)), Vector3(1.7, .40, 1.0), .015)
@@ -92,7 +93,8 @@ func house(c: Dictionary) -> Node3D:
 					var dr := Door.make(1.08, 2.06); dr.transform = x * Transform3D(Basis(), Vector3(-.54, .015, 0)); root.add_child(dr)
 					if r.randf() < .3: dr.basis = dr.basis.rotated(Vector3.UP, -1.4)
 		# partitions
-		var pm: String = c.int; var gap := D * (.36 if f == 0 else .62); wall(k, Vector2(px, hz - T * .5), Vector2(px, -hz + T * .5), y0, FH - .12, .12, pm, pm, [[gap, 1.1, 0.0, 2.1]])
+		var pm: String = c.int; var gap := D * (.36 if f == 0 else .62); wall(k, Vector2(px, hz - T * .5), Vector2(px, -hz + T * .5), y0, FH - .12, .12, pm, pm, [[gap, 1.1, 0.0, 2.1]]); doors.append(Vector3(px, y0, hz - T * .5 - gap))
+		if W > 8 and not (stair and px > 0): doors.append(Vector3(-hx + T * .5 + (px + hx) * .62, y0, -.2))
 		if W > 8 and not (stair and px > 0): wall(k, Vector2(-hx + T * .5, -.2), Vector2(px - .06, -.2), y0, FH - .12, .12, pm, pm, [[(px + hx) * .62, 1.20, 0.0, 2.1]])
 		k.collide = false
 		for e in [-1, 1]: k.box("planks", Transform3D(Basis(), Vector3(px, y0 + 1.05, hz - T * .5 - gap + e * .58)), Vector3(.17, 2.1, .06), .005)
@@ -133,7 +135,7 @@ func house(c: Dictionary) -> Node3D:
 	k.collide = false; k.tube("corr_grey", [Vector3(hx - .2, fl * FH - .05, hz + .42), Vector3(hx - .16, fl * FH - .35, hz + .22), Vector3(hx - .16, .12, hz + .20), Vector3(hx - .16, -.05, hz + .36)], .045, 8); k.beam("corr_grey", Vector3(-hx - .3, fl * FH - .02, hz + .46), Vector3(hx + .3, fl * FH - .06, hz + .46), .10, .08); k.collide = true
 	k.box("concrete", Transform3D(Basis(), Vector3(-hx - .16, .10, 0)), Vector3(.05, .62, D + .3), .015); k.box("concrete", Transform3D(Basis(), Vector3(hx + .16, .10, 0)), Vector3(.05, .62, D + .3), .015)
 	_rubble(k, root, c, dmg, W, D)
-	finish(root, k); probe(root, Vector3(0, fl * FH * .5, 0), Vector3(W - .1, fl * FH + .5, D - .1), Color(.085, .088, .09)); w.houses.append({root = root, w = W, d = D, floors = fl, part = px, fh = FH}); return root
+	finish(root, k); probe(root, Vector3(0, fl * FH * .5, 0), Vector3(W - .1, fl * FH + .5, D - .1), Color(.085, .088, .09)); w.houses.append({root = root, doors = doors, w = W, d = D, floors = fl, part = px, fh = FH}); return root
 
 func _gable(k: MeshKit, W: float, D: float, y: float, m: String, ext: String, dmg: Vector2, pitch: float) -> void:
 	var hx := W * .5 + .35; var hz := D * .5 + .48; var ry := D * .5 * pitch; var ey := y - .48 * pitch; var nx := int(W / .75); var nz := int(hz / .7)
