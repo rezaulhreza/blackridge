@@ -13,6 +13,9 @@ var fr := 0
 var worst := 0.0
 var acc := 0.0
 var react := 0.0
+var gpu := 0.0
+var cpu := 0.0
+var gn := 0
 var stuck := 0.0
 var lp := Vector3.ZERO
 func _ready() -> void:
@@ -21,8 +24,9 @@ func _ready() -> void:
 func say(s: String) -> void: print("QA %5.1f %s" % [Game.mission.clock if Game.mission else clock, s])
 func snap(nm: String) -> void: await Game.photo("res://shots/p_%s.png" % nm)
 func _process(dt: float) -> void:
+	var vp := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true); gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp); cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + Performance.get_monitor(Performance.TIME_PROCESS) * 0.0 + RenderingServer.get_frame_setup_time_cpu(); gn += 1
 	clock += dt / Engine.time_scale; acc += dt / Engine.time_scale; fr += 1; worst = maxf(worst, dt / Engine.time_scale); var m := Game.mission; var p := Game.player; var main: Node = get_parent()
-	if acc > 5: say("ms/frame %.1f worst %.0f  hp %d  foes %d  pos %s  kills %d draws %d" % [acc / fr * 1000, worst * 1000, p.hp if p else 0.0, m.left() if m else 0, p.global_position.snapped(Vector3.ONE) if p else Vector3.ZERO, m.kills if m else 0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); acc = 0; fr = 0; worst = 0
+	if acc > 5: say("ms/frame %.1f worst %.0f  gpu %.1f cpu %.1f vram %d  hp %d  foes %d  pos %s  kills %d draws %d" % [acc / fr * 1000, worst * 1000, gpu / maxi(gn, 1), cpu / maxi(gn, 1), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, p.hp if p else 0.0, m.left() if m else 0, p.global_position.snapped(Vector3.ONE) if p else Vector3.ZERO, m.kills if m else 0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); acc = 0.0; gpu = 0.0; cpu = 0.0; gn = 0; fr = 0; worst = 0
 	if clock > float(o.get("limit", "50")): say("limit"); get_tree().quit(); set_process(false); return
 	shot_t -= dt / Engine.time_scale
 	if shot_t <= 0: shot_t = float(o.get("every", "6")); n += 1; snap("%02d" % n)

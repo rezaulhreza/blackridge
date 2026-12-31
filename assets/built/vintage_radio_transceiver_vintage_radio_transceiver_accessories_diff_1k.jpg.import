@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgpmskqm5rb4w"
-path="res://.godot/imported/vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff_1k.jpg-3ca77d6db34e6f15a40093d994e2f6e6.ctex"
+path.s3tc="res://.godot/imported/vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff_1k.jpg-3ca77d6db34e6f15a40093d994e2f6e6.s3tc.ctex"
+path.etc2="res://.godot/imported/vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff_1k.jpg-3ca77d6db34e6f15a40093d994e2f6e6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8980738c3de2cac0d4919844fe993bf0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff_1k.jpg"
-dest_files=["res://.godot/imported/vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff_1k.jpg-3ca77d6db34e6f15a40093d994e2f6e6.ctex"]
+dest_files=["res://.godot/imported/vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff_1k.jpg-3ca77d6db34e6f15a40093d994e2f6e6.s3tc.ctex", "res://.godot/imported/vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff_1k.jpg-3ca77d6db34e6f15a40093d994e2f6e6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dq5eopat0wsh6"
-path="res://.godot/imported/painted_wooden_nightstand_frac_painted_wooden_nightstand_arm_1k.jpg-b98233b4e2620e1d9d89bc5846c46500.ctex"
+path.s3tc="res://.godot/imported/painted_wooden_nightstand_frac_painted_wooden_nightstand_arm_1k.jpg-b98233b4e2620e1d9d89bc5846c46500.s3tc.ctex"
+path.etc2="res://.godot/imported/painted_wooden_nightstand_frac_painted_wooden_nightstand_arm_1k.jpg-b98233b4e2620e1d9d89bc5846c46500.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "21ba08e521bf16a32764904df16c0a59"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/painted_wooden_nightstand_frac_painted_wooden_nightstand_arm_1k.jpg"
-dest_files=["res://.godot/imported/painted_wooden_nightstand_frac_painted_wooden_nightstand_arm_1k.jpg-b98233b4e2620e1d9d89bc5846c46500.ctex"]
+dest_files=["res://.godot/imported/painted_wooden_nightstand_frac_painted_wooden_nightstand_arm_1k.jpg-b98233b4e2620e1d9d89bc5846c46500.s3tc.ctex", "res://.godot/imported/painted_wooden_nightstand_frac_painted_wooden_nightstand_arm_1k.jpg-b98233b4e2620e1d9d89bc5846c46500.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

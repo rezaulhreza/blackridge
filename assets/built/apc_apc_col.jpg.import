@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bohmbx2j750aa"
-path="res://.godot/imported/apc_apc_col.jpg-42b7d31034968d5f0382bec93c485e5b.ctex"
+path.s3tc="res://.godot/imported/apc_apc_col.jpg-42b7d31034968d5f0382bec93c485e5b.s3tc.ctex"
+path.etc2="res://.godot/imported/apc_apc_col.jpg-42b7d31034968d5f0382bec93c485e5b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5eb376ebc7ed7edc17a97e66b3442321"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/apc_apc_col.jpg"
-dest_files=["res://.godot/imported/apc_apc_col.jpg-42b7d31034968d5f0382bec93c485e5b.ctex"]
+dest_files=["res://.godot/imported/apc_apc_col.jpg-42b7d31034968d5f0382bec93c485e5b.s3tc.ctex", "res://.godot/imported/apc_apc_col.jpg-42b7d31034968d5f0382bec93c485e5b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

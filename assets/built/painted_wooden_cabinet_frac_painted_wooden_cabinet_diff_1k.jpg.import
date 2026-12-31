@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drag57kg7o758"
-path="res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_diff_1k.jpg-a1e584251e4cec9f4182e82ff4385b54.ctex"
+path.s3tc="res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_diff_1k.jpg-a1e584251e4cec9f4182e82ff4385b54.s3tc.ctex"
+path.etc2="res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_diff_1k.jpg-a1e584251e4cec9f4182e82ff4385b54.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "db3d72f39442e32b5a199a221432e356"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/painted_wooden_cabinet_frac_painted_wooden_cabinet_diff_1k.jpg"
-dest_files=["res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_diff_1k.jpg-a1e584251e4cec9f4182e82ff4385b54.ctex"]
+dest_files=["res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_diff_1k.jpg-a1e584251e4cec9f4182e82ff4385b54.s3tc.ctex", "res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_diff_1k.jpg-a1e584251e4cec9f4182e82ff4385b54.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

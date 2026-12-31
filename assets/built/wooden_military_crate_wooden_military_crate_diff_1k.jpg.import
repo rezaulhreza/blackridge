@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bno5ljg6iobgj"
-path="res://.godot/imported/wooden_military_crate_wooden_military_crate_diff_1k.jpg-389411b456c713e883c0ec980f0ef675.ctex"
+path.s3tc="res://.godot/imported/wooden_military_crate_wooden_military_crate_diff_1k.jpg-389411b456c713e883c0ec980f0ef675.s3tc.ctex"
+path.etc2="res://.godot/imported/wooden_military_crate_wooden_military_crate_diff_1k.jpg-389411b456c713e883c0ec980f0ef675.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5bf4aa8b3fc2f40c2e5796af208b0324"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/wooden_military_crate_wooden_military_crate_diff_1k.jpg"
-dest_files=["res://.godot/imported/wooden_military_crate_wooden_military_crate_diff_1k.jpg-389411b456c713e883c0ec980f0ef675.ctex"]
+dest_files=["res://.godot/imported/wooden_military_crate_wooden_military_crate_diff_1k.jpg-389411b456c713e883c0ec980f0ef675.s3tc.ctex", "res://.godot/imported/wooden_military_crate_wooden_military_crate_diff_1k.jpg-389411b456c713e883c0ec980f0ef675.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -9,7 +9,7 @@ func _go() -> void:
 			var k := q.get_slice("=", 0); var x := q.get_slice("=", 1)
 			match k:
 				"wait": await get_tree().create_timer(float(x)).timeout
-				"shot": await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("res://shots/p_%s.png" % x)
+				"shot": await Game.photo("res://shots/p_%s.png" % x)
 				"yaw": p.yaw = deg_to_rad(float(x))
 				"pitch": p.pitch = deg_to_rad(float(x))
 				"tp": var c := x.split_floats("/"); p.global_position = w.gp(Vector2(c[0], c[1]), .1 + (c[2] if c.size() > 2 else 0.0)); p.velocity = Vector3.ZERO

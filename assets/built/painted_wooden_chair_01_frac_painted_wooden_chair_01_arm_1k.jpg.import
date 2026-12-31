@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds46c6nnucnuv"
-path="res://.godot/imported/painted_wooden_chair_01_frac_painted_wooden_chair_01_arm_1k.jpg-ee3a1fb2cf59a4f17d4acc6530d7ebb8.ctex"
+path.s3tc="res://.godot/imported/painted_wooden_chair_01_frac_painted_wooden_chair_01_arm_1k.jpg-ee3a1fb2cf59a4f17d4acc6530d7ebb8.s3tc.ctex"
+path.etc2="res://.godot/imported/painted_wooden_chair_01_frac_painted_wooden_chair_01_arm_1k.jpg-ee3a1fb2cf59a4f17d4acc6530d7ebb8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "747135babc1f95c8129f5c066c5ea69a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/painted_wooden_chair_01_frac_painted_wooden_chair_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/painted_wooden_chair_01_frac_painted_wooden_chair_01_arm_1k.jpg-ee3a1fb2cf59a4f17d4acc6530d7ebb8.ctex"]
+dest_files=["res://.godot/imported/painted_wooden_chair_01_frac_painted_wooden_chair_01_arm_1k.jpg-ee3a1fb2cf59a4f17d4acc6530d7ebb8.s3tc.ctex", "res://.godot/imported/painted_wooden_chair_01_frac_painted_wooden_chair_01_arm_1k.jpg-ee3a1fb2cf59a4f17d4acc6530d7ebb8.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

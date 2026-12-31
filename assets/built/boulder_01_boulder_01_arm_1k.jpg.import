@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0yag1yb88jcg"
-path="res://.godot/imported/boulder_01_boulder_01_arm_1k.jpg-a290183085d0620fb6ae9afad307b8b5.ctex"
+path.s3tc="res://.godot/imported/boulder_01_boulder_01_arm_1k.jpg-a290183085d0620fb6ae9afad307b8b5.s3tc.ctex"
+path.etc2="res://.godot/imported/boulder_01_boulder_01_arm_1k.jpg-a290183085d0620fb6ae9afad307b8b5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b2522c74ac3db6d4310bb9eb4b6f8d99"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/boulder_01_boulder_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/boulder_01_boulder_01_arm_1k.jpg-a290183085d0620fb6ae9afad307b8b5.ctex"]
+dest_files=["res://.godot/imported/boulder_01_boulder_01_arm_1k.jpg-a290183085d0620fb6ae9afad307b8b5.s3tc.ctex", "res://.godot/imported/boulder_01_boulder_01_arm_1k.jpg-a290183085d0620fb6ae9afad307b8b5.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2cvsfslp10cl"
-path="res://.godot/imported/WoodenTable_03_frac_WoodenTable_03_diff_1k.jpg-d7cd589bdabe1ea0416d5ad41620fdcf.ctex"
+path.s3tc="res://.godot/imported/WoodenTable_03_frac_WoodenTable_03_diff_1k.jpg-d7cd589bdabe1ea0416d5ad41620fdcf.s3tc.ctex"
+path.etc2="res://.godot/imported/WoodenTable_03_frac_WoodenTable_03_diff_1k.jpg-d7cd589bdabe1ea0416d5ad41620fdcf.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8d99290d353602ef90ee34dbbb61a607"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/WoodenTable_03_frac_WoodenTable_03_diff_1k.jpg"
-dest_files=["res://.godot/imported/WoodenTable_03_frac_WoodenTable_03_diff_1k.jpg-d7cd589bdabe1ea0416d5ad41620fdcf.ctex"]
+dest_files=["res://.godot/imported/WoodenTable_03_frac_WoodenTable_03_diff_1k.jpg-d7cd589bdabe1ea0416d5ad41620fdcf.s3tc.ctex", "res://.godot/imported/WoodenTable_03_frac_WoodenTable_03_diff_1k.jpg-d7cd589bdabe1ea0416d5ad41620fdcf.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

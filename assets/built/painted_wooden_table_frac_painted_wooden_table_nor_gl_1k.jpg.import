@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwlhhlnvj6k7f"
-path="res://.godot/imported/painted_wooden_table_frac_painted_wooden_table_nor_gl_1k.jpg-0068aac3e601b30ce5d819515a041390.ctex"
+path.s3tc="res://.godot/imported/painted_wooden_table_frac_painted_wooden_table_nor_gl_1k.jpg-0068aac3e601b30ce5d819515a041390.s3tc.ctex"
+path.etc2="res://.godot/imported/painted_wooden_table_frac_painted_wooden_table_nor_gl_1k.jpg-0068aac3e601b30ce5d819515a041390.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c958ecba20e652af44fd1d77a0b35c6e"
@@ -14,17 +16,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/painted_wooden_table_frac_painted_wooden_table_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/painted_wooden_table_frac_painted_wooden_table_nor_gl_1k.jpg-0068aac3e601b30ce5d819515a041390.ctex"]
+dest_files=["res://.godot/imported/painted_wooden_table_frac_painted_wooden_table_nor_gl_1k.jpg-0068aac3e601b30ce5d819515a041390.s3tc.ctex", "res://.godot/imported/painted_wooden_table_frac_painted_wooden_table_nor_gl_1k.jpg-0068aac3e601b30ce5d819515a041390.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

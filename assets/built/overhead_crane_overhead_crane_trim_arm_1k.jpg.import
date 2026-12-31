@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chiwpn3r45dna"
-path="res://.godot/imported/overhead_crane_overhead_crane_trim_arm_1k.jpg-c44d5c6d27f49a5bd41c206ec4679533.ctex"
+path.s3tc="res://.godot/imported/overhead_crane_overhead_crane_trim_arm_1k.jpg-c44d5c6d27f49a5bd41c206ec4679533.s3tc.ctex"
+path.etc2="res://.godot/imported/overhead_crane_overhead_crane_trim_arm_1k.jpg-c44d5c6d27f49a5bd41c206ec4679533.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cfba65521bbd97efba51bce521ab00d4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/overhead_crane_overhead_crane_trim_arm_1k.jpg"
-dest_files=["res://.godot/imported/overhead_crane_overhead_crane_trim_arm_1k.jpg-c44d5c6d27f49a5bd41c206ec4679533.ctex"]
+dest_files=["res://.godot/imported/overhead_crane_overhead_crane_trim_arm_1k.jpg-c44d5c6d27f49a5bd41c206ec4679533.s3tc.ctex", "res://.godot/imported/overhead_crane_overhead_crane_trim_arm_1k.jpg-c44d5c6d27f49a5bd41c206ec4679533.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

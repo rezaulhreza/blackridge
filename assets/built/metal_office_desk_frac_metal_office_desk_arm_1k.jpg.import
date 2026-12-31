@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csst2m2xpmus6"
-path="res://.godot/imported/metal_office_desk_frac_metal_office_desk_arm_1k.jpg-f160b45479eea5d8bf8c4edd212d566c.ctex"
+path.s3tc="res://.godot/imported/metal_office_desk_frac_metal_office_desk_arm_1k.jpg-f160b45479eea5d8bf8c4edd212d566c.s3tc.ctex"
+path.etc2="res://.godot/imported/metal_office_desk_frac_metal_office_desk_arm_1k.jpg-f160b45479eea5d8bf8c4edd212d566c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "053d43079bd31cd61c38d88c296db665"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/metal_office_desk_frac_metal_office_desk_arm_1k.jpg"
-dest_files=["res://.godot/imported/metal_office_desk_frac_metal_office_desk_arm_1k.jpg-f160b45479eea5d8bf8c4edd212d566c.ctex"]
+dest_files=["res://.godot/imported/metal_office_desk_frac_metal_office_desk_arm_1k.jpg-f160b45479eea5d8bf8c4edd212d566c.s3tc.ctex", "res://.godot/imported/metal_office_desk_frac_metal_office_desk_arm_1k.jpg-f160b45479eea5d8bf8c4edd212d566c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj4kmhu4sq41v"
-path="res://.godot/imported/Television_01_frac_Television_01_nor_gl_1k.jpg-9e67177ea9a0afb0c9e5fe4ce7057ee4.ctex"
+path.s3tc="res://.godot/imported/Television_01_frac_Television_01_nor_gl_1k.jpg-9e67177ea9a0afb0c9e5fe4ce7057ee4.s3tc.ctex"
+path.etc2="res://.godot/imported/Television_01_frac_Television_01_nor_gl_1k.jpg-9e67177ea9a0afb0c9e5fe4ce7057ee4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d4092802c9f80f85423645a0d39541a3"
@@ -14,17 +16,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/Television_01_frac_Television_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/Television_01_frac_Television_01_nor_gl_1k.jpg-9e67177ea9a0afb0c9e5fe4ce7057ee4.ctex"]
+dest_files=["res://.godot/imported/Television_01_frac_Television_01_nor_gl_1k.jpg-9e67177ea9a0afb0c9e5fe4ce7057ee4.s3tc.ctex", "res://.godot/imported/Television_01_frac_Television_01_nor_gl_1k.jpg-9e67177ea9a0afb0c9e5fe4ce7057ee4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

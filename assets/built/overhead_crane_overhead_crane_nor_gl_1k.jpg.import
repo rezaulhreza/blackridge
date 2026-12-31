@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyquf06m4qna"
-path="res://.godot/imported/overhead_crane_overhead_crane_nor_gl_1k.jpg-ab07fb9d351b15d285508ff675e2d94f.ctex"
+path.s3tc="res://.godot/imported/overhead_crane_overhead_crane_nor_gl_1k.jpg-ab07fb9d351b15d285508ff675e2d94f.s3tc.ctex"
+path.etc2="res://.godot/imported/overhead_crane_overhead_crane_nor_gl_1k.jpg-ab07fb9d351b15d285508ff675e2d94f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3a540fd02d3ce4d230dbcfcc3bb9ef75"
@@ -14,17 +16,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/overhead_crane_overhead_crane_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/overhead_crane_overhead_crane_nor_gl_1k.jpg-ab07fb9d351b15d285508ff675e2d94f.ctex"]
+dest_files=["res://.godot/imported/overhead_crane_overhead_crane_nor_gl_1k.jpg-ab07fb9d351b15d285508ff675e2d94f.s3tc.ctex", "res://.godot/imported/overhead_crane_overhead_crane_nor_gl_1k.jpg-ab07fb9d351b15d285508ff675e2d94f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

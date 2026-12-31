@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmiviwuelhs30"
-path="res://.godot/imported/old_gas_mask_old_gas_mask_diff_1k.jpg-49e2a5d0f79175b411bf43834f765250.ctex"
+path.s3tc="res://.godot/imported/old_gas_mask_old_gas_mask_diff_1k.jpg-49e2a5d0f79175b411bf43834f765250.s3tc.ctex"
+path.etc2="res://.godot/imported/old_gas_mask_old_gas_mask_diff_1k.jpg-49e2a5d0f79175b411bf43834f765250.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "55a23f082a40618158662df357f83557"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/old_gas_mask_old_gas_mask_diff_1k.jpg"
-dest_files=["res://.godot/imported/old_gas_mask_old_gas_mask_diff_1k.jpg-49e2a5d0f79175b411bf43834f765250.ctex"]
+dest_files=["res://.godot/imported/old_gas_mask_old_gas_mask_diff_1k.jpg-49e2a5d0f79175b411bf43834f765250.s3tc.ctex", "res://.godot/imported/old_gas_mask_old_gas_mask_diff_1k.jpg-49e2a5d0f79175b411bf43834f765250.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://78l755fyufte"
-path="res://.godot/imported/tool_cart_tool_cart_diff_1k.jpg-188b7b687620f5989df5efc7c923e997.ctex"
+path.s3tc="res://.godot/imported/tool_cart_tool_cart_diff_1k.jpg-188b7b687620f5989df5efc7c923e997.s3tc.ctex"
+path.etc2="res://.godot/imported/tool_cart_tool_cart_diff_1k.jpg-188b7b687620f5989df5efc7c923e997.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a72c78c433c040938d139b7c8cd44c70"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/tool_cart_tool_cart_diff_1k.jpg"
-dest_files=["res://.godot/imported/tool_cart_tool_cart_diff_1k.jpg-188b7b687620f5989df5efc7c923e997.ctex"]
+dest_files=["res://.godot/imported/tool_cart_tool_cart_diff_1k.jpg-188b7b687620f5989df5efc7c923e997.s3tc.ctex", "res://.godot/imported/tool_cart_tool_cart_diff_1k.jpg-188b7b687620f5989df5efc7c923e997.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

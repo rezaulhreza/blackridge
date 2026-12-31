@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwhexglj87nnx"
-path="res://.godot/imported/truck_truck_col.jpg-b7c656df7e409931fde8864201e04016.ctex"
+path.s3tc="res://.godot/imported/truck_truck_col.jpg-b7c656df7e409931fde8864201e04016.s3tc.ctex"
+path.etc2="res://.godot/imported/truck_truck_col.jpg-b7c656df7e409931fde8864201e04016.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c4582474e9588cffe8ae87a8e30983e2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/truck_truck_col.jpg"
-dest_files=["res://.godot/imported/truck_truck_col.jpg-b7c656df7e409931fde8864201e04016.ctex"]
+dest_files=["res://.godot/imported/truck_truck_col.jpg-b7c656df7e409931fde8864201e04016.s3tc.ctex", "res://.godot/imported/truck_truck_col.jpg-b7c656df7e409931fde8864201e04016.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

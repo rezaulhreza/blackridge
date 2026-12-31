@@ -21,7 +21,8 @@ func _ready() -> void:
 		if a.has("ui"): var u: Node = load("res://src/dev/uitest.gd").new(); add_child(u)
 	else:
 		var v := a[0].substr(8).split(","); play(int(v[0]), int(v[1]) if v.size() > 1 else 0)
-		if a.size() > 1: var b: Node = load("res://src/dev/bot.gd").new(); b.args = a; add_child(b)
+		if a.has("prof"): add_child(load("res://src/dev/prof.gd").new())
+		elif a.size() > 1: var b: Node = load("res://src/dev/bot.gd").new(); b.args = a; add_child(b)
 func _warm() -> void: # draw one of everything behind the loading screen, so nothing stutters the first time it appears
 	cam.make_current(); cam.global_position = world.gp(Vector2(-88, 60), 1.7); cam.look_at(world.gp(Vector2(-88, 50), 1.2)); var f := -cam.global_basis.z; var r := cam.global_basis.x; var o := cam.global_position; var bin := Node3D.new(); world.add_child(bin); var i := 0
 	for k in [["rifle", 0], ["rifle", 1], ["marksman", 1], ["rpg", 1]]:

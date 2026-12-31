@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7648osy63xyv"
-path="res://.godot/imported/portable_generator_portable_generator_diff_1k.jpg-424362fcdd37d4e84ab3ca4df54f8926.ctex"
+path.s3tc="res://.godot/imported/portable_generator_portable_generator_diff_1k.jpg-424362fcdd37d4e84ab3ca4df54f8926.s3tc.ctex"
+path.etc2="res://.godot/imported/portable_generator_portable_generator_diff_1k.jpg-424362fcdd37d4e84ab3ca4df54f8926.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "86bb0d4330abb239460a39cca652b61d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/portable_generator_portable_generator_diff_1k.jpg"
-dest_files=["res://.godot/imported/portable_generator_portable_generator_diff_1k.jpg-424362fcdd37d4e84ab3ca4df54f8926.ctex"]
+dest_files=["res://.godot/imported/portable_generator_portable_generator_diff_1k.jpg-424362fcdd37d4e84ab3ca4df54f8926.s3tc.ctex", "res://.godot/imported/portable_generator_portable_generator_diff_1k.jpg-424362fcdd37d4e84ab3ca4df54f8926.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

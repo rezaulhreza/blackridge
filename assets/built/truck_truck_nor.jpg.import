@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chmyr374atlo1"
-path="res://.godot/imported/truck_truck_nor.jpg-482a7bac4814bccab6618dd5b92b6cdc.ctex"
+path.s3tc="res://.godot/imported/truck_truck_nor.jpg-482a7bac4814bccab6618dd5b92b6cdc.s3tc.ctex"
+path.etc2="res://.godot/imported/truck_truck_nor.jpg-482a7bac4814bccab6618dd5b92b6cdc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c4b2b5e1ba2815ed0f311f39dc19322e"
@@ -14,17 +16,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/truck_truck_nor.jpg"
-dest_files=["res://.godot/imported/truck_truck_nor.jpg-482a7bac4814bccab6618dd5b92b6cdc.ctex"]
+dest_files=["res://.godot/imported/truck_truck_nor.jpg-482a7bac4814bccab6618dd5b92b6cdc.s3tc.ctex", "res://.godot/imported/truck_truck_nor.jpg-482a7bac4814bccab6618dd5b92b6cdc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

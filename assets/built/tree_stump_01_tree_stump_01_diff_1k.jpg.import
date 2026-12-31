@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://biy3hvoibh6s5"
-path="res://.godot/imported/tree_stump_01_tree_stump_01_diff_1k.jpg-0aea461832a3ed28fc30b2b7e72937aa.ctex"
+path.s3tc="res://.godot/imported/tree_stump_01_tree_stump_01_diff_1k.jpg-0aea461832a3ed28fc30b2b7e72937aa.s3tc.ctex"
+path.etc2="res://.godot/imported/tree_stump_01_tree_stump_01_diff_1k.jpg-0aea461832a3ed28fc30b2b7e72937aa.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3b935c3a369a6bd8ec59fd5675f5f83b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/tree_stump_01_tree_stump_01_diff_1k.jpg"
-dest_files=["res://.godot/imported/tree_stump_01_tree_stump_01_diff_1k.jpg-0aea461832a3ed28fc30b2b7e72937aa.ctex"]
+dest_files=["res://.godot/imported/tree_stump_01_tree_stump_01_diff_1k.jpg-0aea461832a3ed28fc30b2b7e72937aa.s3tc.ctex", "res://.godot/imported/tree_stump_01_tree_stump_01_diff_1k.jpg-0aea461832a3ed28fc30b2b7e72937aa.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

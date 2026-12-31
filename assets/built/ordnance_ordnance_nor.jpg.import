@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1t06a11o8fmh"
-path="res://.godot/imported/ordnance_ordnance_nor.jpg-2a12edd6540268222261d8e4950145b4.ctex"
+path.s3tc="res://.godot/imported/ordnance_ordnance_nor.jpg-2a12edd6540268222261d8e4950145b4.s3tc.ctex"
+path.etc2="res://.godot/imported/ordnance_ordnance_nor.jpg-2a12edd6540268222261d8e4950145b4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "77421836d649680d570e9facc81ee837"
@@ -14,17 +16,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/ordnance_ordnance_nor.jpg"
-dest_files=["res://.godot/imported/ordnance_ordnance_nor.jpg-2a12edd6540268222261d8e4950145b4.ctex"]
+dest_files=["res://.godot/imported/ordnance_ordnance_nor.jpg-2a12edd6540268222261d8e4950145b4.s3tc.ctex", "res://.godot/imported/ordnance_ordnance_nor.jpg-2a12edd6540268222261d8e4950145b4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

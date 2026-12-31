@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csphfjvvpcxoj"
-path="res://.godot/imported/overhead_crane_overhead_crane_arm_1k.jpg-6cd1e66c1c5320823c978db8be77beeb.ctex"
+path.s3tc="res://.godot/imported/overhead_crane_overhead_crane_arm_1k.jpg-6cd1e66c1c5320823c978db8be77beeb.s3tc.ctex"
+path.etc2="res://.godot/imported/overhead_crane_overhead_crane_arm_1k.jpg-6cd1e66c1c5320823c978db8be77beeb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f6d8457443e87c843a152666c9d93f02"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/overhead_crane_overhead_crane_arm_1k.jpg"
-dest_files=["res://.godot/imported/overhead_crane_overhead_crane_arm_1k.jpg-6cd1e66c1c5320823c978db8be77beeb.ctex"]
+dest_files=["res://.godot/imported/overhead_crane_overhead_crane_arm_1k.jpg-6cd1e66c1c5320823c978db8be77beeb.s3tc.ctex", "res://.godot/imported/overhead_crane_overhead_crane_arm_1k.jpg-6cd1e66c1c5320823c978db8be77beeb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

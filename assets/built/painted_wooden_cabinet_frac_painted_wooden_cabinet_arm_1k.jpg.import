@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4374aft44nuw"
-path="res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_arm_1k.jpg-34cae3ddad6328fe1df9d3aaf978d65d.ctex"
+path.s3tc="res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_arm_1k.jpg-34cae3ddad6328fe1df9d3aaf978d65d.s3tc.ctex"
+path.etc2="res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_arm_1k.jpg-34cae3ddad6328fe1df9d3aaf978d65d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b9eb9869e4d92961b90aa405fdc0ec91"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/built/painted_wooden_cabinet_frac_painted_wooden_cabinet_arm_1k.jpg"
-dest_files=["res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_arm_1k.jpg-34cae3ddad6328fe1df9d3aaf978d65d.ctex"]
+dest_files=["res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_arm_1k.jpg-34cae3ddad6328fe1df9d3aaf978d65d.s3tc.ctex", "res://.godot/imported/painted_wooden_cabinet_frac_painted_wooden_cabinet_arm_1k.jpg-34cae3ddad6328fe1df9d3aaf978d65d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

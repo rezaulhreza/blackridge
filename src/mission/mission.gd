@@ -63,11 +63,11 @@ func place(p: Vector2, yaw: float, o := .1) -> void: # player and squad
 	for i in 2: var q := p + f * 1.2 + r * (2.2 if i == 0 else -2.4); var s := Soldier.spawn(snap(world.gp(q)), 0, "rifle", pl.yaw, ["Voss", "Dekker"][i]); s.slot = i + 1; team.append(s); s.killed.connect(_lost)
 func snap(p: Vector3) -> Vector3: var n := NavigationServer3D.map_get_closest_point(pl.get_world_3d().navigation_map, p); return n if n.distance_to(p) < 9 else p
 func enemy(p: Vector2, o := {}) -> Soldier:
-	var T0 := Time.get_ticks_usec(); var s := Soldier.spawn(snap(world.gp(p, o.get("y", 0.0))), 1, o.get("kind", "rifle"), deg_to_rad(o.get("yaw", randf() * 360.0))); s.killed.connect(_dead)
+	var s := Soldier.spawn(snap(world.gp(p, o.get("y", 0.0))), 1, o.get("kind", "rifle"), deg_to_rad(o.get("yaw", randf() * 360.0))); s.killed.connect(_dead)
 	for q in o.get("route", []): s.route.append(snap(world.gp(q)))
 	if o.has("push"): s.push_to = snap(world.gp(o.push)); s.state = Soldier.PATROL
 	if o.has("leash"): s.leash = world.gp(o.leash)
-	foes.append(s); print("QA T spawn ", (Time.get_ticks_usec() - T0) / 1000.0); return s
+	foes.append(s); return s
 func left() -> int:
 	var n := 0
 	for s in foes: if is_instance_valid(s) and not s.dead: n += 1
