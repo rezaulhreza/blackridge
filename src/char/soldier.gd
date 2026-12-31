@@ -153,7 +153,7 @@ func _limp_body(imp: Vector3, part: String, tone: float) -> void:
 	doll = Ragdoll.new(); Game.world.dyn.add_child(doll); doll.start(rig, velocity, Ragdoll.body_for(part), imp, tone)
 func _drop_gun(dir: Vector3) -> void:
 	if rig.gun == null: return
-	var g := rig.gun; rig.gun = null; var d := Dropped.new(); d.kind = rig.get_meta("gun"); Game.world.dyn.add_child(d); d.take(g, velocity + dir * 1.2 + Vector3(0, .8, 0))
+	var g := rig.gun; rig.gun = null; var d := Dropped.new(); d.kind = rig.get_meta("gun"); Game.world.dyn.add_child(d); d.take(g, velocity + dir * 1.2 + Vector3(0, .8, 0), center())
 func knock(imp: Vector3, part: String) -> void: # knocked over, not killed: ragdoll first, then climbs back up
 	if doll or state == DOWN: return
 	_release(); _limp_body(imp, part, .8); doll.keep = true; getup = 1.5 + randf() * .7; shape.disabled = true; path.clear(); stance = 2
