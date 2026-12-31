@@ -10,12 +10,13 @@ func _init(world: Node3D): w = world
 const RUN := 3.4 # length of a stair flight
 ## Wall in plan from a to b (outside on the right of a->b). holes: [centre, width, sill, height]
 func wall(k: MeshKit, a: Vector2, b: Vector2, y0: float, h: float, t: float, mo: String, mi: String, holes := []) -> void:
-	var L := a.distance_to(b); var d := (b - a) / L; var n := Vector2(-d.y, d.x)
+	var L := a.distance_to(b); var d := (b - a) / L; var n := Vector2(-d.y, d.x) # n points into the building
 	var P := func(s: float, y: float, o: float) -> Vector3: var p := a + d * s + n * o * t * .5; return Vector3(p.x, y, p.y)
 	var face := func(s0: float, s1: float, ya: float, yb: float):
 		if s1 - s0 < .005 or yb - ya < .005: return
-		k.expose = 1.0; k.quad(mo, P.call(s1, ya, 1), P.call(s0, ya, 1), P.call(s0, yb, 1), P.call(s1, yb, 1))
-		var e := k.expose; k.expose = 0.0; k.quad(mi, P.call(s0, ya, -1), P.call(s1, ya, -1), P.call(s1, yb, -1), P.call(s0, yb, -1)); k.expose = e
+		var e0 := s0 - (t * .5 if s0 <= 0 and mo != mi else 0.0); var e1 := s1 + (t * .5 if s1 >= L and mo != mi else 0.0) # outer faces meet at the corner
+		k.expose = 1.0; k.quad(mo, P.call(e1, ya, -1), P.call(e0, ya, -1), P.call(e0, yb, -1), P.call(e1, yb, -1))
+		var e := k.expose; k.expose = 0.0; k.quad(mi, P.call(s0, ya, 1), P.call(s1, ya, 1), P.call(s1, yb, 1), P.call(s0, yb, 1)); k.expose = e
 	holes.sort_custom(func(x, y): return x[0] < y[0]); var cur := 0.0; var edge := 0.0; var caps := []
 	for q in holes:
 		var s0: float = q[0] - q[1] * .5; var s1: float = q[0] + q[1] * .5; var ya: float = y0 + q[2]; var yb: float = ya + q[3]
@@ -30,7 +31,7 @@ func wall(k: MeshKit, a: Vector2, b: Vector2, y0: float, h: float, t: float, mo:
 	for q in caps: k.quad(mo, P.call(q[1], y0 + h, 1), P.call(q[0], y0 + h, 1), P.call(q[0], y0 + h, -1), P.call(q[1], y0 + h, -1))
 
 func at(a: Vector2, b: Vector2, s: float, y: float) -> Transform3D: # local frame on a wall: +z out, x along
-	var d := (b - a).normalized(); var p := a + d * s; var n := Vector3(-d.y, 0, d.x); return Transform3D(Basis(Vector3.UP.cross(n), Vector3.UP, n), Vector3(p.x, y, p.y))
+	var d := (b - a).normalized(); var p := a + d * s; var n := Vector3(d.y, 0, -d.x); return Transform3D(Basis(Vector3.UP.cross(n), Vector3.UP, n), Vector3(p.x, y, p.y))
 
 func window(root: Node3D, k: MeshKit, x: Transform3D, ww: float, wh: float, state: int, frame := "paint_wood") -> void:
 	# state 0 glazed, 1 broken, 2 boarded
@@ -68,7 +69,7 @@ func house(c: Dictionary) -> Node3D:
 	for f in fl:
 		var y0 := f * FH
 		for s in 4:
-			var a: Vector2 = cor[s]; var b: Vector2 = cor[(s + 1) % 4]; var L := a.distance_to(b); var holes := []; var wins := []; var n := int(L / 3.1); var im: String = c.int if s != 1 else ("tiles" if c.seed % 3 == 0 and f == 0 else c.int)
+			var a: Vector2 = cor[s]; var b: Vector2 = cor[(s + 1) % 4]; var L := a.distance_to(b); var holes := []; var wins := []; var n := int(L / 3.1); var im: String = c.int; var lit := false
 			for i in n:
 				var q := L * (i + .5) / n
 				if f == 0 and s == 3 and i == clampi(int((1.0 - doorx) * n), 0, n - 1): holes.append([q, 1.20, 0.0, 2.12]); wins.append([q, -1]); continue
@@ -78,7 +79,9 @@ func house(c: Dictionary) -> Node3D:
 				holes.append([q, 1.15, .92, 1.32]); wins.append([q, (1 if r.randf() < broken else (2 if r.randf() < .3 else 0))])
 			wall(k, a, b, y0, FH, T, ext, im, holes)
 			for q in wins:
-				if q[1] >= 0: window(root, k, at(a, b, q[0], y0 + .92), 1.15, 1.32, q[1])
+				if q[1] >= 0:
+					window(root, k, at(a, b, q[0], y0 + .92), 1.15, 1.32, q[1])
+					if q[1] < 2 and not lit: lit = true; w.window_light(root, at(a, b, q[0], y0 + .92))
 				else:
 					var x := at(a, b, q[0], 0); k.collide = false
 					for e in [-1, 1]: k.box("paint_wood", x * Transform3D(Basis(), Vector3(e * .57, 1.06, 0)), Vector3(.06, 2.12, T + .05), .006)

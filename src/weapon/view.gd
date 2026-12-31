@@ -52,7 +52,7 @@ func setup(p: Player) -> void:
 	flash.visible = false; light = OmniLight3D.new(); light.light_color = Color(1, .72, .4); light.omni_range = 9; light.light_energy = 0; light.shadow_enabled = false; add_child(light)
 	torch = SpotLight3D.new(); torch.light_color = Color(.93, .96, 1); torch.light_energy = 5; torch.spot_range = 34; torch.spot_angle = 21; torch.spot_attenuation = .8; torch.spot_angle_attenuation = .7; torch.shadow_enabled = true; torch.shadow_bias = .05; torch.light_volumetric_fog_energy = 1.4; torch.visible = false; torch.light_cull_mask = 1; add_child(torch)
 	nade = Grenade.model(); add_child(nade); nade.visible = false; for m in nade.find_children("*", "MeshInstance3D", true, false): m.layers = 2
-	var fill := OmniLight3D.new(); fill.light_cull_mask = 2; fill.light_energy = .32; fill.omni_range = 1.6; fill.light_color = Color(.86, .92, 1.0); fill.light_specular = .4; fill.light_volumetric_fog_energy = 0; pl.cam.add_child(fill); fill.position = Vector3(-.25, .30, .05) # keeps hands and weapon readable in dark rooms
+	var fill := OmniLight3D.new(); fill.light_cull_mask = 2; fill.light_energy = .55; fill.omni_range = 1.6; fill.light_color = Color(.86, .92, 1.0); fill.light_specular = .4; fill.light_volumetric_fog_energy = 0; pl.cam.add_child(fill); fill.position = Vector3(-.25, .30, .05) # keeps hands and weapon readable in dark rooms
 	roll = _gauze(.021, .052); wrap = _gauze(.047, .085)
 	select("rifle")
 func _gauze(r: float, h: float) -> MeshInstance3D:

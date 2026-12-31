@@ -21,7 +21,7 @@ void fragment(){
 		float k = texture(noise_t, UV * .19 + .13).r * .55 + texture(noise_t, UV * .53).g * .33 + texture(noise_t, UV * 2.6).b * .12 - (1.0 - smoothstep(0.0,.9,col.g*4.0)) * .10;
 		float th = layer; lk = 1.0 - smoothstep(th - .008, th + .008, k); rim = (1.0 - smoothstep(0.0,.035,abs(k - th)));
 		vec2 u2 = UV * scale2; vec3 b = texture(diff2, u2).rgb * tint2; vec3 r2 = texture(arm2, u2).rgb; a = mix(a, b, lk); r = mix(r, r2, lk); nt = mix(nt, texture(nor2, u2).rgb, lk); nt.xy += vec2(dFdx(k), -dFdy(k)) * rim * 2.5; a *= 1.0 - rim * .42 * lk; }
-	float streak = smoothstep(.45,.9, n2.g + n1.g * .35) * grime;
+	float streak = smoothstep(.45,.9, n2.g + n1.g * .35) * grime * (1.0 - abs(up)); // water runs down walls only
 	float foot = (1.0 - smoothstep(0.0, .55 + n1.b * .6, col.g * 4.0)) * grime * col.r; // splashback near the ground
 	a = mix(a, a * vec3(.46,.42,.36), streak * .65); a = mix(a, vec3(.075,.060,.043), foot * .72);
 	float w = wetness * outdoor * col.b; a *= mix(1.0, .62, w);

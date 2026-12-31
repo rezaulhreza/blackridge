@@ -29,7 +29,7 @@ void fragment(){
 	float t = m + g + v + f; m/=t; g/=t; v/=t; f/=t;
 	vec3 al = vec3(0.0), nn = vec3(0.0), ar = vec3(0.0); vec2 u;
 	if (f > .01) { u = wp.xz * .36; al += f * textureGrad(d0,u,dx*.36,dy*.36).rgb * mix(vec3(.36,.31,.24), vec3(.56,.48,.38), mac.r); nn += f * textureGrad(n0,u,dx*.36,dy*.36).rgb; ar += f * textureGrad(a0,u,dx*.36,dy*.36).rgb; }
-	if (g > .01) { u = wp.xz * .42; al += g * textureGrad(d1,u,dx*.42,dy*.42).rgb * mix(vec3(.150,.165,.100), vec3(.245,.235,.150), mac.g); nn += g * textureGrad(n1,u,dx*.42,dy*.42).rgb; ar += g * textureGrad(a1,u,dx*.42,dy*.42).rgb; }
+	if (g > .01) { u = wp.xz * .42; al += g * textureGrad(d1,u,dx*.42,dy*.42).rgb * mix(vec3(.145,.160,.108), vec3(.222,.224,.156), mac.g); nn += g * textureGrad(n1,u,dx*.42,dy*.42).rgb; ar += g * textureGrad(a1,u,dx*.42,dy*.42).rgb; }
 	if (m > .01) { u = wp.xz * .40; al += m * textureGrad(d2,u,dx*.4,dy*.4).rgb * mix(vec3(.72,.62,.52), vec3(.95,.82,.68), mac.b); nn += m * textureGrad(n2,u,dx*.4,dy*.4).rgb; ar += m * textureGrad(a2,u,dx*.4,dy*.4).rgb; }
 	if (v > .01) { u = wp.xz * .33; al += v * textureGrad(d3,u,dx*.33,dy*.33).rgb * mix(vec3(.62), vec3(.85), mac.r); nn += v * textureGrad(n3,u,dx*.33,dy*.33).rgb; ar += v * textureGrad(a3,u,dx*.33,dy*.33).rgb; }
 	al *= mix(.78, 1.12, mac.r);
@@ -44,5 +44,5 @@ void fragment(){
 	if (rain > .01 && pud > .05) { vec2 c = wp.xz * 5.0; vec2 id = floor(c); vec2 q = fract(c) - .5; float r = fract(sin(dot(id, vec2(12.98,78.23))) * 43758.5); float ph = fract(TIME * 1.4 + r); float d = length(q); rip = q / max(d,.01) * sin((d - ph * .5) * 60.0) * smoothstep(.06,.0,abs(d - ph * .5)) * (1.0 - ph) * .35 * rain; }
 	vec2 dn = mix(tn.xy * 1.15, rip, pud);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(bn + vec3(dn.x, 0.0, -dn.y)), 0.0)).xyz);
-	ALBEDO = al; ROUGHNESS = clamp(rough, .04, 1.0); METALLIC = 0.0; SPECULAR = mix(.35, .5, max(pud, wet * .4)); AO = mix(ar.r, 1.0, pud); AO_LIGHT_AFFECT = .3;
+	ALBEDO = al; ROUGHNESS = clamp(rough, .04, 1.0); METALLIC = 0.0; SPECULAR = mix(mix(.10, .24, m), .5, pud); // low, or slopes facing the sun glare white AO = mix(ar.r, 1.0, pud); AO_LIGHT_AFFECT = .3;
 }

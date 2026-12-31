@@ -8,6 +8,9 @@ var heights: PackedFloat32Array
 var splat: PackedByteArray
 var nav_geo := []
 var probes: Array[ReflectionProbe] = []
+var panes: Array[SpotLight3D] = []
+func window_light(root: Node3D, x: Transform3D) -> void: # soft daylight that falls off into the room
+	var l := SpotLight3D.new(); root.add_child(l); l.transform = x * Transform3D(Basis(Vector3.RIGHT, -.22), Vector3(0, .9, .10)); l.spot_range = 8.0; l.spot_angle = 76; l.spot_angle_attenuation = .8; l.spot_attenuation = .9; l.light_specular = 0.0; l.light_cull_mask = 3; l.light_volumetric_fog_energy = 0; l.distance_fade_enabled = true; l.distance_fade_begin = 26; l.distance_fade_length = 10; panes.append(l)
 var houses := []
 var lights := [] # {light, emit, energy}
 var powered := false
@@ -342,7 +345,8 @@ func set_weather(n: String) -> void:
 	var w: Dictionary = WEATHER[n]; weather = w; (env.sky.sky_material as PanoramaSkyMaterial).panorama = load("res://assets/sky/%s.hdr" % w.sky); env.background_energy_multiplier = w.e; env.ambient_light_energy = w.amb; sun.light_energy = w.sun; sun.light_color = w.col; sun.rotation_degrees = w.rot; sun.light_volumetric_fog_energy = 1.4 if n == "dawn" else .7
 	env.fog_density = w.fog; env.fog_depth_begin = w.fb; env.fog_depth_end = w.fe; env.fog_light_color = w.fogc; env.fog_sun_scatter = .16 if n == "dawn" else .03; env.fog_height = -4; env.fog_height_density = .0; env.volumetric_fog_density = w.vol; env.volumetric_fog_albedo = w.fogc.lightened(.35); env.ambient_light_sky_contribution = 1.0; env.tonemap_exposure = w.exp; env.adjustment_color_correction = make_lut(w.lut)
 	RenderingServer.global_shader_parameter_set("wetness", w.wet); RenderingServer.global_shader_parameter_set("rain", w.rain); RenderingServer.global_shader_parameter_set("wind", w.wind); rain_fx.emitting = w.rain > .05; rain_fx.visible = w.rain > .05; storm = n == "storm"
-	for p in probes: p.ambient_color = w.inside; p.ambient_color_energy = w.ie
+	for p in probes: p.ambient_color = w.inside; p.ambient_color_energy = w.ie * .62
+	for l in panes: l.light_color = w.inside; l.light_energy = w.ie * .55
 	refresh_probes(); Sfx.ambience(n)
 var storm := false
 

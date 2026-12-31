@@ -6,7 +6,7 @@ var size := Vector2.ONE
 var hits := 0
 
 static func make(s: Vector2) -> Glass:
-	var g := Glass.new(); g.size = s; g.add_to_group("panes"); g.collision_layer = 32; g.collision_mask = 0; g.set_meta("mat", "glass"); var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = s; m.mesh = q; m.material_override = Mats.get_mat("glass"); m.visibility_range_end = 70; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.add_child(m)
+	var g := Glass.new(); g.size = s; g.add_to_group("panes"); g.collision_layer = 32; g.collision_mask = 0; g.set_meta("mat", "glass"); var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = s; m.mesh = q; m.material_override = Mats.get_mat("glass"); m.layers = 4; m.visibility_range_end = 70; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.add_child(m)
 	var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(s.x, s.y, .02); c.shape = b; g.add_child(c); return g
 
 func hit(p: Vector3, dir: Vector3, dmg: float, _by = null) -> void:
