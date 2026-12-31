@@ -10,7 +10,7 @@ A single-player, first-person military game for Mac. You lead a three-person tea
 
 ## Play
 
-Download the app from [Releases](../../releases), unzip it and open it. It needs a Mac with Apple silicon. A PS5 DualSense, an Xbox controller, or a keyboard and mouse all work.
+Download the app from [Releases](../../releases), unzip it and open it. It needs a Mac with Apple silicon. The app is not notarised by Apple, so macOS blocks the first start: open System Settings, Privacy & Security, and choose Open Anyway. A PS5 DualSense, an Xbox controller, or a keyboard and mouse all work.
 
 The first start takes longer because the Mac prepares the graphics. Later starts are faster.
 
